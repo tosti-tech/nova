@@ -206,6 +206,15 @@
   #addPl { width:40px; height:40px; flex:none; color:var(--dim); transition:color .2s, transform .15s; }
   #addPl svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
   #addPl:hover { color:var(--ink); } #addPl:active { transform:scale(.88); }
+  #radio { width:40px; height:40px; flex:none; color:var(--dim); transition:color .2s, transform .15s; }
+  #radio svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  #radio:hover { color:var(--ink); } #radio:active { transform:scale(.88); } #radio.busy { color:var(--accent); animation:pulseR .9s ease-in-out infinite; }
+  @keyframes pulseR { 50% { opacity:.4; } }
+  /* przeciąganie w kolejce */
+  #queue .row[draggable=true] { cursor:grab; }
+  #queue .row.dragging { opacity:.4; }
+  #queue .row.dropBefore { box-shadow:0 -2px 0 var(--accent); }
+  #queue .row.dropAfter { box-shadow:0 2px 0 var(--accent); }
   .row.newpl i { display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.1); border:2px dashed rgba(255,255,255,.3); }
   .row.newpl i::after { content:"+"; color:var(--accent); font-size:1.6rem; font-style:normal; line-height:1; }
   .plForm { display:flex; flex-direction:column; gap:10px; padding:12px; margin:6px 0; border-radius:12px; background:rgba(255,255,255,.07); animation:fadeUp .25s ease; }
@@ -385,6 +394,7 @@
       <div id="artist">Otwórz menu ☰ i wybierz playlistę</div>
     </div>
     <button id="mini" aria-label="Mini odtwarzacz" title="Mini odtwarzacz"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="11.5" y="11" width="8" height="6" rx="1" class="f"/></svg></button>
+    <button id="radio" aria-label="Radio z tego utworu" title="Radio z tego utworu" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></button>
     <button id="addPl" aria-label="Dodaj do playlisty" title="Dodaj do playlisty" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12M3 11h12M3 16h7M18 11v8M14 15h8"/></svg></button>
     <button id="like" aria-label="Polub" aria-pressed="false" title="Polub" hidden><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
   </div>
@@ -483,6 +493,9 @@
     </div>
     <div class="tab" id="tab-mini" hidden>
       <button id="miniOpen" class="danger" style="background:var(--accent);color:var(--on-accent)">Otwórz / zamknij mini player</button>
+      <h3 class="sh">Typ okna</h3>
+      <div class="seg" data-k="mType"><button data-v="win">Okno z przyciskami</button><button data-v="video">Wideo (bez paska adresu)</button></div>
+      <div class="set-row"><span>Wideo bez paska adresu<small>Przeglądarka nie dokleja paska z adresem strony, ale w oknie nie ma klikanych przycisków. Poprzedni / pauza / następny / przewijanie dają przyciski przeglądarki. Widać okładkę, tytuł i pasek postępu (serduszko, losowo, powtarzanie i głośność są tylko w oknie z przyciskami).</small></span></div>
       <h3 class="sh">Wygląd</h3>
       <div class="set-row"><span>Układ<small>Poziomy, pionowy (duża okładka) lub sam pasek</small></span></div>
       <div class="seg" data-k="mLayout"><button data-v="h">Poziomy</button><button data-v="v">Pionowy</button><button data-v="c">Kompaktowy</button></div>
@@ -670,7 +683,7 @@ function paintQueue(items, reset) {
   qEl.textContent = '';
   list.forEach((t, i) => {
     const r = rowEl(t.album && t.album.images, t.name, names(t), 'button', true);
-    if (nowT && i === 0) r.classList.add('now'); else r.onclick = () => playQueued(list, i);
+    if (nowT && i === 0) r.classList.add('now'); else { r.onclick = () => playQueued(list, i); r.draggable = true; r.dataset.qi = i; }
     qEl.append(r);
   });
   qEl.scrollTop = keep;
@@ -708,7 +721,7 @@ const likedMap = new Map(); // uri -> true/false
 const trackUri = t => (t.linked_from && t.linked_from.uri) || t.uri;
 function paintLike() {
   const b = $('like');
-  $('addPl').hidden = !nowT;
+  $('addPl').hidden = !nowT; $('radio').hidden = !nowT;
   paintMini();
   if (!nowT) { b.hidden = true; return; }
   const on = !!likedMap.get(trackUri(nowT));
@@ -960,7 +973,9 @@ function buildMiniDom() {
 }
 const msig = () => JSON.stringify(MKEYS.map(k => cfg[k]));
 async function openMini() {
+  if (vidMini && vidMini.on) { vmClose(); try { document.exitPictureInPicture(); } catch (e) {} return; }
   if (miniW && !miniW.closed) { miniW.close(); return; }
+  if (cfg.mType === 'video' && document.pictureInPictureEnabled && HTMLVideoElement.prototype.requestPictureInPicture) return openVideoMini();
   const [W, H] = miniSize();
   let w = null;
   try { if (window.documentPictureInPicture) w = await documentPictureInPicture.requestWindow({ width: W, height: H }); } catch (e) {}
@@ -1002,6 +1017,112 @@ function paintMini(pos) {
   e.f.classList.toggle('jump', Math.abs(pct - e.last) > 4 || pct < e.last); e.last = pct;
   e.f.style.width = pct + '%';
   if (e.s0) { e.s0.textContent = fmt(pos); e.s1.textContent = fmt(st.dur); }
+}
+/* ---------- mini player jako pływające wideo (bez paska z adresem) ---------- */
+var vidMini = null;
+function vmEnsure() {
+  if (vidMini) return vidMini;
+  const c = document.createElement('canvas'), v = document.createElement('video');
+  v.muted = true; v.playsInline = true;
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.append(v);
+  return (vidMini = { c, x: c.getContext('2d'), v, timer: 0, key: null, img: null, ang: 0, last: Date.now(), on: false, meta: null });
+}
+function vmLoad(t) {
+  const m = vidMini, key = t ? t.uri : '', im = t && t.album && t.album.images, u = im && im[0] && im[0].url;
+  m.key = key; m.img = null;
+  if (!u) return;
+  fetch(u, { mode: 'cors', cache: 'reload' }).then(r => r.blob()).then(b => createImageBitmap(b)).then(bm => { if (vidMini && vidMini.key === key) vidMini.img = bm; }).catch(() => {});
+}
+function vmFit(x, s, w) { if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+function vmDraw() {
+  const m = vidMini; if (!m) return;
+  const [W, H] = miniSize(), S = 2;
+  if (m.c.width !== W * S || m.c.height !== H * S) { m.c.width = W * S; m.c.height = H * S; }
+  const x = m.x; x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, W, H);
+  const key = nowT ? nowT.uri : ''; if (key !== m.key) vmLoad(nowT);
+  const now = Date.now(), cs = getComputedStyle(document.documentElement);
+  const ink = cs.getPropertyValue('--ink').trim() || '#fff', dim = cs.getPropertyValue('--dim').trim() || '#aaa';
+  const bg = cfg.bg, ac = cfg.accent, ts = cfg.mText / 100, L = cfg.mLayout, shape = cfg.mShape;
+  if (!st.paused && cfg.mSpin && shape === 'circle') m.ang += (now - m.last) / 9000 * Math.PI * 2;
+  m.last = now;
+  // tło
+  x.fillStyle = cfg.mBg === 'black' ? '#000' : bg; x.fillRect(0, 0, W, H);
+  if (cfg.mBg === 'gradient') { const a = rgb(ac).map(v => Math.round(v * .6)), g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgb(' + a + ')'); g.addColorStop(.75, bg); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  else if (cfg.mBg === 'cover' && m.img) { const z = Math.max(W, H) + 60; x.save(); x.filter = 'blur(28px) brightness(.5) saturate(1.3)'; x.drawImage(m.img, (W - z) / 2, (H - z) / 2, z, z); x.restore(); }
+  // układ
+  const pad = 12;
+  let cov = 0, cx0 = 0, cy0 = 0, tx = pad, tw = W - pad * 2, ty = 0, center = false;
+  if (L === 'h') { cov = H - pad * 2; cx0 = pad; cy0 = pad; tx = cov + pad * 2; tw = W - tx - pad; ty = H * .3; }
+  else if (L === 'v') { cov = Math.min(W - pad * 2, H - 130); cx0 = (W - cov) / 2; cy0 = pad; ty = pad + cov + 28; center = true; }
+  else { ty = 36; }
+  if (cov > 0) {
+    const cxm = cx0 + cov / 2, cym = cy0 + cov / 2;
+    x.save(); x.beginPath(); x.roundRect(cx0, cy0, cov, cov, shape === 'square' ? 0 : shape === 'circle' ? cov / 2 : 12); x.clip();
+    if (shape === 'circle') { x.translate(cxm, cym); x.rotate(m.ang); x.translate(-cov / 2, -cov / 2); x.fillStyle = '#2a2036'; x.fillRect(0, 0, cov, cov); if (m.img) x.drawImage(m.img, 0, 0, cov, cov); }
+    else { x.fillStyle = '#2a2036'; x.fillRect(cx0, cy0, cov, cov); if (m.img) x.drawImage(m.img, cx0, cy0, cov, cov); }
+    x.restore();
+    if (shape === 'circle') { x.beginPath(); x.arc(cxm, cym, cov * .085, 0, Math.PI * 2); x.fillStyle = bg; x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.18)'; x.stroke(); }
+  }
+  // tekst
+  const title = nowT ? nowT.name : 'Nic nie gra', artist = nowT ? names(nowT) : '';
+  const fT = '700 ' + (15.2 * ts) + 'px "Segoe UI",system-ui,sans-serif', fA = (12.8 * ts) + 'px "Segoe UI",system-ui,sans-serif';
+  x.textBaseline = 'alphabetic';
+  if (L === 'c') {
+    x.font = fT; const tt = vmFit(x, title, tw * .6), w1 = x.measureText(tt).width;
+    x.fillStyle = ink; x.textAlign = 'left'; x.fillText(tt, tx, ty);
+    x.font = fA; x.fillStyle = dim; x.fillText(vmFit(x, artist ? '· ' + artist : '', tw - w1 - 8), tx + w1 + 8, ty);
+  } else {
+    x.textAlign = center ? 'center' : 'left'; const ax = center ? W / 2 : tx;
+    x.font = fT; x.fillStyle = ink; x.fillText(vmFit(x, title, tw), ax, ty);
+    x.font = fA; x.fillStyle = dim; x.fillText(vmFit(x, artist, tw), ax, ty + 20 * ts);
+  }
+  // pasek postępu
+  const pos = Math.min(st.dur, st.pos + (st.paused ? 0 : now - st.at)), pct = st.dur ? pos / st.dur : 0;
+  const bx = L === 'h' ? tx : pad, bw = L === 'h' ? tw : W - pad * 2, by = H - (cfg.mTime ? 38 : 22);
+  x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.roundRect(bx, by, bw, 5, 2.5); x.fill();
+  if (pct > 0) { x.fillStyle = ac; x.beginPath(); x.roundRect(bx, by, Math.max(5, bw * pct), 5, 2.5); x.fill(); }
+  if (cfg.mTime) { x.font = (11.2 * ts) + 'px "Segoe UI",system-ui,sans-serif'; x.fillStyle = dim; x.textAlign = 'left'; x.fillText(fmt(pos), bx, by + 20); x.textAlign = 'right'; x.fillText(fmt(st.dur), bx + bw, by + 20); }
+}
+function vmSync() { // przyciski i pasek w oknie przeglądarki (Media Session)
+  const m = vidMini, ms = navigator.mediaSession; if (!m || !ms) return;
+  try {
+    const key = nowT ? nowT.uri : '';
+    if (m.meta !== key) {
+      m.meta = key;
+      ms.metadata = nowT ? new MediaMetadata({ title: nowT.name, artist: names(nowT), album: nowT.album.name || '', artwork: (nowT.album.images || []).map(i => ({ src: i.url, sizes: i.width + 'x' + i.height })) }) : null;
+    }
+    ms.playbackState = st.paused ? 'paused' : 'playing';
+    if (st.dur) ms.setPositionState({ duration: st.dur / 1000, position: Math.max(0, Math.min(st.dur, st.pos + (st.paused ? 0 : Date.now() - st.at))) / 1000, playbackRate: 1 });
+  } catch (e) {}
+}
+function vmClose() {
+  const m = vidMini; if (!m) return;
+  clearInterval(m.timer); m.timer = 0; m.on = false;
+  try { m.v.pause(); m.v.srcObject = null; } catch (e) {}
+  $('mini').classList.remove('on');
+}
+async function openVideoMini() {
+  const m = vmEnsure(); m.key = null; m.meta = null; m.last = Date.now();
+  vmDraw();
+  try {
+    m.v.srcObject = m.c.captureStream(30);
+    await m.v.play();
+    await m.v.requestPictureInPicture();
+  } catch (e) { vmClose(); say('Nie udało się otworzyć okna wideo (' + (e && e.message || e) + ').'); return; }
+  m.on = true; $('mini').classList.add('on');
+  m.v.addEventListener('leavepictureinpicture', vmClose, { once: true });
+  const ms = navigator.mediaSession;
+  if (ms) {
+    const h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+    h('play', () => { player.activateElement(); player.resume(); });
+    h('pause', () => player.pause());
+    h('previoustrack', () => player.previousTrack());
+    h('nexttrack', () => player.nextTrack());
+    h('seekto', d => { if (d.seekTime != null && st.dur) { st.pos = d.seekTime * 1000; st.at = Date.now(); player.seek(Math.round(st.pos)); } });
+  }
+  m.timer = setInterval(() => { vmDraw(); vmSync(); }, 100);
+  vmSync();
 }
 $('mini').onclick = openMini;
 addEventListener('pagehide', () => { try { if (miniW) miniW.close(); } catch (e) {} });
@@ -1432,6 +1553,64 @@ async function openAddPop(uri, title) {
   myPls.filter(canEdit).forEach(p => { const r = rowEl(p.images, p.name, p.public ? 'Publiczna' : 'Prywatna'); r.onclick = () => add(p); L.append(r); });
   if (!myPls.some(canEdit)) L.append(Object.assign(document.createElement('div'), { className: 'sec', textContent: 'Nie masz jeszcze własnych playlist.' }));
 }
+/* ---------- przeciąganie utworów w kolejce ---------- */
+let qDrag = null;
+qEl.addEventListener('dragstart', e => { const r = e.target.closest('.row[draggable=true]'); if (!r) return; qDrag = r; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', r.dataset.qi); });
+qEl.addEventListener('dragover', e => {
+  if (!qDrag) return;
+  const r = e.target.closest('.row[draggable=true]'); e.preventDefault();
+  qEl.querySelectorAll('.dropBefore,.dropAfter').forEach(x => x.classList.remove('dropBefore', 'dropAfter'));
+  if (!r || r === qDrag) return;
+  const b = r.getBoundingClientRect(); r.classList.add(e.clientY < b.top + b.height / 2 ? 'dropBefore' : 'dropAfter');
+});
+qEl.addEventListener('dragend', () => { qEl.querySelectorAll('.dragging,.dropBefore,.dropAfter').forEach(x => x.classList.remove('dragging', 'dropBefore', 'dropAfter')); qDrag = null; });
+qEl.addEventListener('drop', async e => {
+  e.preventDefault();
+  const t = e.target.closest('.row[draggable=true]');
+  if (!qDrag || !t || t === qDrag) return;
+  const from = +qDrag.dataset.qi; let to = +t.dataset.qi;
+  const after = t.classList.contains('dropAfter');
+  qEl.querySelectorAll('.dragging,.dropBefore,.dropAfter').forEach(x => x.classList.remove('dragging', 'dropBefore', 'dropAfter')); qDrag = null;
+  const rest = qList.slice(1), a = from - 1; let b = to - 1 + (after ? 1 : 0);
+  const [it] = rest.splice(a, 1); if (a < b) b--; rest.splice(b, 0, it);
+  paintQueue(rest, false); // od razu pokaż nową kolejność
+  // API Spotify nie umie przestawiać kolejki, więc gramy nową kolejność od bieżącego miejsca w utworze
+  const pos = Math.round(Math.min(st.dur, st.pos + (st.paused ? 0 : Date.now() - st.at)));
+  if (!nowT) return;
+  const ok = await playOn({ uris: [nowT.uri, ...rest.map(x => x.uri)], position_ms: pos }, false, true);
+  if (!ok) { say('Nie udało się zmienić kolejności.'); loadQueue(); }
+  else if (st.paused) setTimeout(() => { try { player.pause(); } catch (e) {} }, 700);
+});
+
+/* ---------- radio z tego utworu ---------- */
+// Spotify wyłączył rekomendacje w API, więc "podobne" składamy z wyszukiwania: ten sam wykonawca + gatunki wykonawcy
+async function startRadio() {
+  if (!nowT || $('radio').classList.contains('busy')) return;
+  const seed = nowT, btn = $('radio'); btn.classList.add('busy'); say('Szukam podobnych utworów…');
+  try {
+    const arts = (seed.artists || []).filter(a => a.id).slice(0, 2);
+    let genres = [];
+    for (const a of arts) { try { const d = await api('/artists/' + a.id); (d && d.genres || []).forEach(g => genres.indexOf(g) < 0 && genres.push(g)); } catch (e) {} }
+    genres = genres.slice(0, 3);
+    const rnd = () => Math.floor(Math.random() * 6) * 10; // losowa strona wyników (po 10), żeby radio za każdym razem było inne
+    const qs = [];
+    arts.forEach(a => { qs.push('artist:"' + a.name + '"'); qs.push('artist:"' + a.name + '"&offset=10'); });
+    genres.forEach(g => { qs.push('genre:"' + g + '"&offset=' + rnd()); qs.push('genre:"' + g + '"&offset=' + rnd()); });
+    if (!genres.length) arts.forEach(a => qs.push(a.name + '&offset=' + rnd()));
+    const res = await Promise.all(qs.map(q => api('/search?type=track&limit=10&q=' + encodeURIComponent(q.split('&offset=')[0]) + (q.indexOf('&offset=') > 0 ? '&offset=' + q.split('&offset=')[1] : '')).catch(() => null)));
+    const seen = new Set([seed.uri]), pool = [];
+    res.forEach(d => ((d && d.tracks && d.tracks.items) || []).forEach(t => { if (t && t.uri && !seen.has(t.uri) && !t.is_local) { seen.add(t.uri); pool.push(t); } }));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const per = {}, pick = [];
+    pool.forEach(t => { const k = (t.artists[0] || {}).id || '?'; per[k] = (per[k] || 0) + 1; if (per[k] <= 3 && pick.length < 30) pick.push(t); }); // max 3 utwory jednego wykonawcy
+    if (pick.length < 3) { say('Nie udało się znaleźć podobnych utworów.'); return; }
+    const pos = Math.round(Math.min(st.dur, st.pos + (st.paused ? 0 : Date.now() - st.at)));
+    if (await playOn({ uris: [seed.uri, ...pick.map(t => t.uri)], position_ms: pos }, false, true)) say('Radio: ' + seed.name + ' · ' + pick.length + ' utworów w kolejce');
+    else say('Nie udało się włączyć radia.');
+  } catch (e) { say('Radio nie wystartowało (' + e.message + ').'); }
+  finally { btn.classList.remove('busy'); }
+}
+$('radio').onclick = startRadio;
 $('addPl').onclick = () => { if (nowT) openAddPop(trackUri(nowT), nowT.name); };
 let searchTok = 0; const sMemo = new Map();
 async function search(q) {
@@ -1466,7 +1645,7 @@ $('menuBtn').onclick = () => $('panel').classList.contains('open') ? closePanel(
 
 /* ---------- ustawienia: wygląd ---------- */
 function clearAuth() { ['access', 'refresh', 'exp', 'verifier', 'scopes'].forEach(k => localStorage.removeItem(k)); } // ustawienia i statystyki zostają
-const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, glass: true, gFloat: true, gBlur: 28, gOp: 68, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
+const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, glass: true, gFloat: true, gBlur: 28, gOp: 68, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mType: 'win', mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
 const FONTS = {
   segoe: ['Segoe UI (domyślna)', '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'],
   arial: ['Arial', 'Arial,Helvetica,sans-serif'],
