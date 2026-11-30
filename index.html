@@ -508,6 +508,7 @@
       <div class="seg" data-k="mBg"><button data-v="theme">Kolor motywu</button><button data-v="cover">Rozmyta okładka</button><button data-v="gradient">Gradient</button><button data-v="black">Czarne</button></div>
       <div class="set-row"><span>Rozmiar tekstu <em id="mTextV"></em></span><input id="mTextR" type="range" min="80" max="150" step="5"></div>
       <h3 class="sh">Elementy</h3>
+      <div class="set-row"><span>Tekst piosenki<small>Aktualna linijka na dole okna, w obu typach okna. Tylko dla piosenek z tekstem zsynchronizowanym (lrclib.net)</small></span><input data-mk="mLyrics" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Serduszko (polub)</span><input data-mk="mLike" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Losowa kolejność</span><input data-mk="mShuf" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Powtarzanie</span><input data-mk="mRep" class="tg" type="checkbox"></div>
@@ -945,22 +946,35 @@ button:hover{transform:scale(1.1)}button:active{transform:scale(.9)}button svg{w
 #m{display:flex;justify-content:space-between;font-size:calc(.7rem * var(--ts,1));color:var(--dim);font-variant-numeric:tabular-nums;margin-top:3px}
 #vr{display:flex;align-items:center;gap:8px;color:var(--dim)}#vr svg{width:18px;height:18px;fill:currentColor;flex:none}#vo{flex:1;accent-color:var(--accent);height:4px}
 body.v{flex-direction:column;align-items:stretch;gap:10px}body.v #c{height:auto;width:auto;flex:1 1 0;min-height:0;max-width:100%;align-self:center}body.v #r{flex:none;height:auto;gap:10px}body.v #x{text-align:center}
+#ly{position:absolute;left:12px;right:12px;bottom:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:calc(.9rem * var(--ts,1));line-height:1.25;overflow:hidden;color:var(--ink)}
 body.c #c{display:none}body.c #r{gap:4px}body.c #x{display:flex;gap:8px;align-items:baseline}body.c #t,body.c #a{flex:none;max-width:60%}body.c #a::before{content:"· "}`;
-function miniSize() { return (MINI_SIZES[cfg.mLayout] || MINI_SIZES.h)[cfg.mSize] || [400, 160]; }
+const LYR_H = { h: 52, v: 60, c: 52 };
+const lyrExtra = () => cfg.mLyrics ? (LYR_H[cfg.mLayout] || 52) : 0;
+function miniSize() { const [W, H] = (MINI_SIZES[cfg.mLayout] || MINI_SIZES.h)[cfg.mSize] || [400, 160]; return [W, H + lyrExtra()]; }
+function miniLyr() { // aktualna linijka tekstu dla mini playera (ładuje tekst, jeśli jeszcze go nie ma)
+  if (!cfg.mLyrics || !nowT) return '';
+  if (lyr.key !== nowT.uri) { loadLyrics(); return ''; }
+  if (!lyr.lines) return '';
+  const pos = st.pos + (st.paused ? 0 : Date.now() - st.at);
+  let i = -1; for (let k = 0; k < lyr.lines.length && lyr.lines[k].t <= pos + 250; k++) i = k;
+  return i >= 0 ? lyr.lines[i].el.textContent : '';
+}
 const ICO = { like: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h.6C12.1 6.1 13.6 5 15.6 5c3.4 0 5.5 3.3 4 6.7C19.5 16.4 12 21 12 21z"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>', shuf: $('shuf').innerHTML, rep: $('rep').innerHTML };
 function buildMiniDom() {
   const w = miniW, d = w.document, L = cfg.mLayout;
   d.title = 'Nøva';
   if (!d.head.querySelector('style')) d.head.innerHTML = '<meta charset="utf-8"><style>' + MINI_CSS + '</style>';
   d.body.className = [L, cfg.mShape === 'square' ? 'sq' : cfg.mShape === 'circle' ? 'ci' : '', cfg.mSpin ? 'spin' : '', 'bg-' + cfg.mBg, !st.paused ? 'playing' : ''].join(' ');
+  d.body.style.paddingBottom = (12 + lyrExtra()) + 'px';
   d.body.innerHTML = '<div id="bgi"></div><div id="c"></div><div id="r"><div id="x"><div id="t"></div><div id="a"></div></div>' +
     '<div id="k">' + (cfg.mLike ? '<button id="l" title="Polub">' + ICO.like + '</button>' : '') + (cfg.mShuf ? '<button id="sh" title="Losowo">' + ICO.shuf + '</button>' : '') +
     '<button id="v" title="Poprzedni">' + ICO.prev + '</button><button id="p" title="Odtwórz / pauza"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4v16l13-8z"/></svg></button><button id="n" title="Następny">' + ICO.next + '</button>' +
     (cfg.mRep ? '<button id="rp" title="Powtarzaj">' + ICO.rep + '</button>' : '') + '</div>' +
     '<div><div id="b"><div id="f"></div></div>' + (cfg.mTime ? '<div id="m"><span id="s0">0:00</span><span id="s1">0:00</span></div>' : '') + '</div>' +
-    (cfg.mVol ? '<div id="vr"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/></svg><input id="vo" type="range" min="0" max="1" step="0.01"></div>' : '') + '</div>';
+    (cfg.mVol ? '<div id="vr"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/></svg><input id="vo" type="range" min="0" max="1" step="0.01"></div>' : '') + '</div>' +
+    (cfg.mLyrics ? '<div id="ly" style="height:' + (lyrExtra() - 6) + 'px"></div>' : '');
   const g = id => d.getElementById(id);
-  miniE = { w, body: d.body, bgi: g('bgi'), c: g('c'), t: g('t'), a: g('a'), p: g('pi'), l: g('l'), sh: g('sh'), rp: g('rp'), f: g('f'), s0: g('s0'), s1: g('s1'), b: g('b'), vo: g('vo'), last: 0, key: '', sig: msig() };
+  miniE = { w, body: d.body, bgi: g('bgi'), c: g('c'), t: g('t'), a: g('a'), p: g('pi'), l: g('l'), sh: g('sh'), rp: g('rp'), f: g('f'), s0: g('s0'), s1: g('s1'), b: g('b'), vo: g('vo'), ly: g('ly'), lyT: null, last: 0, key: '', sig: msig() };
   g('p').onclick = () => { player.activateElement(); player.togglePlay(); };
   g('v').onclick = () => player.previousTrack();
   g('n').onclick = () => player.nextTrack();
@@ -990,7 +1004,7 @@ function rebuildMini() { // wywoływane przy każdej zmianie ustawień: przebudo
   if (miniE.sig !== msig()) {
     const old = miniE.sig, was = JSON.parse(old);
     buildMiniDom();
-    if (was[MKEYS.indexOf('mLayout')] !== cfg.mLayout || was[MKEYS.indexOf('mSize')] !== cfg.mSize) { const [W, H] = miniSize(); try { miniW.resizeTo(W, H + (window.documentPictureInPicture && miniW === documentPictureInPicture.window ? 0 : 24)); } catch (e) {} }
+    if (was[MKEYS.indexOf('mLayout')] !== cfg.mLayout || was[MKEYS.indexOf('mSize')] !== cfg.mSize || was[MKEYS.indexOf('mLyrics')] !== cfg.mLyrics) { const [W, H] = miniSize(); try { miniW.resizeTo(W, H + (window.documentPictureInPicture && miniW === documentPictureInPicture.window ? 0 : 24)); } catch (e) {} }
   }
   paintMini();
 }
@@ -1007,6 +1021,7 @@ function paintMini(pos) {
     else { e.t.textContent = 'Nic nie gra'; e.a.textContent = ''; e.c.style.backgroundImage = ''; e.bgi.style.backgroundImage = ''; }
   }
   e.body.classList.toggle('playing', !st.paused);
+  if (e.ly) { const t = miniLyr(); if (t !== e.lyT) { e.lyT = t; e.ly.textContent = t; } }
   e.p.setAttribute('d', st.paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z');
   if (e.l) e.l.classList.toggle('on', !!(nowT && likedMap.get(trackUri(nowT))));
   if (e.sh) e.sh.classList.toggle('on', $('shuf').classList.contains('on'));
@@ -1037,9 +1052,10 @@ function vmLoad(t) {
 function vmFit(x, s, w) { if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
 function vmDraw() {
   const m = vidMini; if (!m) return;
-  const [W, H] = miniSize(), S = 2;
-  if (m.c.width !== W * S || m.c.height !== H * S) { m.c.width = W * S; m.c.height = H * S; }
-  const x = m.x; x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, W, H);
+  const [W, Ht] = miniSize(), LH = lyrExtra(), H = Ht - LH, S = 4; // 4x gęstsze piksele = ostre wideo
+  if (m.c.width !== W * S || m.c.height !== Ht * S) { m.c.width = W * S; m.c.height = Ht * S; }
+  const x = m.x; x.setTransform(S, 0, 0, S, 0, 0); x.clearRect(0, 0, W, Ht);
+  x.imageSmoothingQuality = 'high';
   const key = nowT ? nowT.uri : ''; if (key !== m.key) vmLoad(nowT);
   const now = Date.now(), cs = getComputedStyle(document.documentElement);
   const ink = cs.getPropertyValue('--ink').trim() || '#fff', dim = cs.getPropertyValue('--dim').trim() || '#aaa';
@@ -1047,9 +1063,9 @@ function vmDraw() {
   if (!st.paused && cfg.mSpin && shape === 'circle') m.ang += (now - m.last) / 9000 * Math.PI * 2;
   m.last = now;
   // tło
-  x.fillStyle = cfg.mBg === 'black' ? '#000' : bg; x.fillRect(0, 0, W, H);
-  if (cfg.mBg === 'gradient') { const a = rgb(ac).map(v => Math.round(v * .6)), g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgb(' + a + ')'); g.addColorStop(.75, bg); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  else if (cfg.mBg === 'cover' && m.img) { const z = Math.max(W, H) + 60; x.save(); x.filter = 'blur(28px) brightness(.5) saturate(1.3)'; x.drawImage(m.img, (W - z) / 2, (H - z) / 2, z, z); x.restore(); }
+  x.fillStyle = cfg.mBg === 'black' ? '#000' : bg; x.fillRect(0, 0, W, Ht);
+  if (cfg.mBg === 'gradient') { const a = rgb(ac).map(v => Math.round(v * .6)), g = x.createLinearGradient(0, 0, W, Ht); g.addColorStop(0, 'rgb(' + a + ')'); g.addColorStop(.75, bg); x.fillStyle = g; x.fillRect(0, 0, W, Ht); }
+  else if (cfg.mBg === 'cover' && m.img) { const z = Math.max(W, H) + 60; x.save(); x.filter = 'blur(28px) brightness(.5) saturate(1.3)'; x.drawImage(m.img, (W - z) / 2, (Ht - z) / 2, z, z); x.restore(); }
   // układ
   const pad = 12;
   let cov = 0, cx0 = 0, cy0 = 0, tx = pad, tw = W - pad * 2, ty = 0, center = false;
@@ -1082,6 +1098,18 @@ function vmDraw() {
   const bx = L === 'h' ? tx : pad, bw = L === 'h' ? tw : W - pad * 2, by = H - (cfg.mTime ? 38 : 22);
   x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.roundRect(bx, by, bw, 5, 2.5); x.fill();
   if (pct > 0) { x.fillStyle = ac; x.beginPath(); x.roundRect(bx, by, Math.max(5, bw * pct), 5, 2.5); x.fill(); }
+  if (LH) { // tekst piosenki: aktualna linijka, do 2 wierszy
+    const ln = miniLyr();
+    if (ln) {
+      x.font = '700 ' + (14.4 * ts) + 'px "Segoe UI",system-ui,sans-serif'; x.fillStyle = ink; x.textAlign = 'center';
+      const mw = W - pad * 2, words = ln.split(/\s+/), rows = []; let cur = '';
+      words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > mw) { rows.push(cur); cur = w; } else cur = t; });
+      rows.push(cur);
+      const out = rows.slice(0, 2); if (rows.length > 2) out[1] = vmFit(x, out[1] + '…', mw);
+      const lh = 18 * ts, y0 = H + (LH - out.length * lh) / 2 + lh * .78 - 2;
+      out.forEach((r, i) => x.fillText(vmFit(x, r, mw), W / 2, y0 + i * lh));
+    }
+  }
   if (cfg.mTime) { x.font = (11.2 * ts) + 'px "Segoe UI",system-ui,sans-serif'; x.fillStyle = dim; x.textAlign = 'left'; x.fillText(fmt(pos), bx, by + 20); x.textAlign = 'right'; x.fillText(fmt(st.dur), bx + bw, by + 20); }
 }
 function vmSync() { // przyciski i pasek w oknie przeglądarki (Media Session)
@@ -1587,23 +1615,28 @@ qEl.addEventListener('drop', async e => {
 async function startRadio() {
   if (!nowT || $('radio').classList.contains('busy')) return;
   const seed = nowT, btn = $('radio'); btn.classList.add('busy'); say('Szukam podobnych utworów…');
+  const errs = [];
+  const find = async (q, off) => { try { return await api('/search?type=track&limit=10&q=' + encodeURIComponent(q) + (off ? '&offset=' + off : '')); } catch (e) { errs.push(e.message); return null; } };
   try {
-    const arts = (seed.artists || []).filter(a => a.id).slice(0, 2);
+    const arts = (seed.artists || []).slice(0, 2);
     let genres = [];
-    for (const a of arts) { try { const d = await api('/artists/' + a.id); (d && d.genres || []).forEach(g => genres.indexOf(g) < 0 && genres.push(g)); } catch (e) {} }
+    for (const a of arts) { if (!a.id) continue; try { const d = await api('/artists/' + a.id); (d && d.genres || []).forEach(g => genres.indexOf(g) < 0 && genres.push(g)); } catch (e) { errs.push(e.message); } }
     genres = genres.slice(0, 3);
-    const rnd = () => Math.floor(Math.random() * 6) * 10; // losowa strona wyników (po 10), żeby radio za każdym razem było inne
-    const qs = [];
-    arts.forEach(a => { qs.push('artist:"' + a.name + '"'); qs.push('artist:"' + a.name + '"&offset=10'); });
-    genres.forEach(g => { qs.push('genre:"' + g + '"&offset=' + rnd()); qs.push('genre:"' + g + '"&offset=' + rnd()); });
-    if (!genres.length) arts.forEach(a => qs.push(a.name + '&offset=' + rnd()));
-    const res = await Promise.all(qs.map(q => api('/search?type=track&limit=10&q=' + encodeURIComponent(q.split('&offset=')[0]) + (q.indexOf('&offset=') > 0 ? '&offset=' + q.split('&offset=')[1] : '')).catch(() => null)));
+    const rnd = () => Math.floor(Math.random() * 6) * 10; // losowa strona wyników, żeby radio za każdym razem było inne
+    const jobs = [];
+    arts.forEach(a => { jobs.push(['artist:"' + a.name + '"', 0]); jobs.push(['artist:"' + a.name + '"', 10]); });
+    genres.forEach(g => { jobs.push(['genre:"' + g + '"', rnd()]); jobs.push(['genre:"' + g + '"', rnd()]); });
     const seen = new Set([seed.uri]), pool = [];
-    res.forEach(d => ((d && d.tracks && d.tracks.items) || []).forEach(t => { if (t && t.uri && !seen.has(t.uri) && !t.is_local) { seen.add(t.uri); pool.push(t); } }));
+    const add = res => res.forEach(d => ((d && d.tracks && d.tracks.items) || []).forEach(t => { if (t && t.uri && !seen.has(t.uri) && !t.is_local) { seen.add(t.uri); pool.push(t); } }));
+    add(await Promise.all(jobs.map(([q, o]) => find(q, o))));
+    if (pool.length < 8) { // zapas: zwykłe wyszukiwanie po nazwie wykonawcy, gatunku i tytule
+      const plain = [...arts.map(a => a.name), ...genres.slice(0, 2), seed.name];
+      add(await Promise.all(plain.map(q => find(q, rnd()))));
+    }
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const per = {}, pick = [];
-    pool.forEach(t => { const k = (t.artists[0] || {}).id || '?'; per[k] = (per[k] || 0) + 1; if (per[k] <= 3 && pick.length < 30) pick.push(t); }); // max 3 utwory jednego wykonawcy
-    if (pick.length < 3) { say('Nie udało się znaleźć podobnych utworów.'); return; }
+    pool.forEach(t => { const k = ((t.artists || [])[0] || {}).name || '?'; per[k] = (per[k] || 0) + 1; if (per[k] <= 3 && pick.length < 30) pick.push(t); }); // max 3 utwory jednego wykonawcy
+    if (pick.length < 2) { say('Nie udało się znaleźć podobnych utworów' + (errs.length ? ' (' + errs[0] + ')' : ' (Spotify nic nie zwrócił)') + '.'); return; }
     const pos = Math.round(Math.min(st.dur, st.pos + (st.paused ? 0 : Date.now() - st.at)));
     if (await playOn({ uris: [seed.uri, ...pick.map(t => t.uri)], position_ms: pos }, false, true)) say('Radio: ' + seed.name + ' · ' + pick.length + ' utworów w kolejce');
     else say('Nie udało się włączyć radia.');
@@ -1645,7 +1678,7 @@ $('menuBtn').onclick = () => $('panel').classList.contains('open') ? closePanel(
 
 /* ---------- ustawienia: wygląd ---------- */
 function clearAuth() { ['access', 'refresh', 'exp', 'verifier', 'scopes'].forEach(k => localStorage.removeItem(k)); } // ustawienia i statystyki zostają
-const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, glass: true, gFloat: true, gBlur: 28, gOp: 68, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mType: 'win', mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
+const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, glass: true, gFloat: true, gBlur: 28, gOp: 68, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mType: 'win', mLyrics: false, mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
 const FONTS = {
   segoe: ['Segoe UI (domyślna)', '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'],
   arial: ['Arial', 'Arial,Helvetica,sans-serif'],
