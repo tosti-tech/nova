@@ -139,10 +139,23 @@
   #menuBtn svg, #lyrBtn svg, #userBtn svg { width:22px; height:22px; }
 
   /* listy: playlisty/szukanie (prawo) i utwory playlisty (lewo) */
-  #panel, #tracks { position:fixed; top:0; bottom:0; width:min(360px,100vw); background:var(--panel); display:flex; flex-direction:column; gap:12px; visibility:hidden; transition:transform .25s, visibility .25s; }
-  #panel { right:0; padding:68px 16px 16px; transform:translateX(100%); z-index:2; }
-  #tracks { left:0; padding:16px; transform:translateX(-100%); z-index:1; }
+  #panel, #tracks { position:fixed; top:var(--gl-gap,10px); bottom:var(--gl-gap,10px); width:min(360px,calc(100vw - var(--gl-gap,10px)*2)); display:flex; flex-direction:column; gap:12px; visibility:hidden; transition:transform .35s cubic-bezier(.2,.8,.2,1), visibility .35s; isolation:isolate;
+    border-radius:var(--gl-rad,30px); border:1px solid rgba(255,255,255,.16);
+    background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)), color-mix(in srgb, var(--panel) var(--gl-op,32%), transparent);
+    -webkit-backdrop-filter:blur(var(--gl-blur,28px)) saturate(1.8) brightness(1.08); backdrop-filter:blur(var(--gl-blur,28px)) saturate(1.8) brightness(1.08);
+    box-shadow:0 24px 60px rgba(0,0,0,.4), inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.08), inset 1px 0 0 rgba(255,255,255,.12), inset -1px 0 0 rgba(255,255,255,.12); }
+  /* odblask szkła */
+  #panel::before, #tracks::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+    background:radial-gradient(120% 60% at 20% -10%, rgba(255,255,255,.22), transparent 55%), radial-gradient(80% 40% at 100% 100%, rgba(255,255,255,.07), transparent 60%); }
+  #panel { right:var(--gl-gap,10px); padding:58px 16px 16px; transform:translateX(calc(100% + var(--gl-gap,10px)*2)); z-index:2; }
+  #tracks { left:var(--gl-gap,10px); padding:16px; transform:translateX(calc(-100% - var(--gl-gap,10px)*2)); z-index:1; }
   #panel.open, #tracks.open { visibility:visible; transform:none; }
+  /* wyłączone szkło = klasyczne panele */
+  body.noglass #panel, body.noglass #tracks { --gl-gap:0px; --gl-rad:0px; border:0; background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
+  body.noglass #panel::before, body.noglass #tracks::before { display:none; }
+  body.noglass #panel { padding-top:68px; }
+  #list, #tracksList { scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent; }
+  #panel #q, #tracks #playAll { box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
   #q { width:100%; padding:12px 16px; border:0; border-radius:999px; background:rgba(255,255,255,.12); color:var(--ink); font:inherit; }
   #q::placeholder { color:var(--dim); }
   #list, #tracksList { flex:1; overflow:auto; display:flex; flex-direction:column; color:var(--dim); }
@@ -437,6 +450,11 @@
       <div class="set-row"><span>Kolor menu<small>Panele boczne i okno ustawień</small></span><input id="cPanel" type="color"></div>
       <div class="set-row"><span>Kolor tła</span><input id="cBg" type="color"></div>
       <div class="set-row"><span>Rozmyte tło z okładki<small>Wyłącz, żeby zużywać jeszcze mniej zasobów</small></span><input id="tBlur" class="tg" type="checkbox"></div>
+      <h3 class="sh">Panele boczne</h3>
+      <div class="set-row"><span>Liquid glass<small>Szklany, półprzezroczysty wygląd paneli</small></span><input id="tGlass" class="tg" type="checkbox"></div>
+      <div class="set-row"><span>Pływające panele<small>Odsunięte od krawędzi, z zaokrąglonymi rogami</small></span><input id="tGFloat" class="tg" type="checkbox"></div>
+      <div class="set-row"><span>Rozmycie <em id="gBlurV"></em></span><input id="gBlur" type="range" min="0" max="60" step="2"></div>
+      <div class="set-row"><span>Przezroczystość <em id="gOpV"></em></span><input id="gOp" type="range" min="5" max="95" step="5"></div>
       <h3 class="sh">Tekst</h3>
       <div class="set-row"><span>Czcionka</span><select id="fFont"></select></div>
       <div class="set-row"><span>Rozmiar tekstu <em id="fScaleV"></em></span><input id="fScale" type="range" min="85" max="130" step="5"></div>
@@ -1445,7 +1463,7 @@ $('menuBtn').onclick = () => $('panel').classList.contains('open') ? closePanel(
 
 /* ---------- ustawienia: wygląd ---------- */
 function clearAuth() { ['access', 'refresh', 'exp', 'verifier', 'scopes'].forEach(k => localStorage.removeItem(k)); } // ustawienia i statystyki zostają
-const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
+const DEF = { accent: '#f5b942', panel: '#171220', bg: '#171220', font: 'segoe', scale: 100, lyrStyle: 'bold', lyrScale: 100, blur: true, glass: true, gFloat: true, gBlur: 28, gOp: 68, queue: true, mLayout: 'h', mSize: 'm', mShape: 'round', mSpin: true, mBg: 'theme', mText: 100, mLike: true, mShuf: false, mRep: false, mVol: false, mTime: true, mAuto: false, fxBar: true, fxGlow: false, fxPulse: false, fxTilt: false, fxAurora: false, fxEq: false, fxStars: false, fxSpot: false, fxGrain: false, fxVig: false };
 const FONTS = {
   segoe: ['Segoe UI (domyślna)', '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'],
   arial: ['Arial', 'Arial,Helvetica,sans-serif'],
@@ -1475,6 +1493,11 @@ function applyCfg() {
   r.setProperty('--lyr-weight', cfg.lyrStyle === 'bold' ? 700 : 400);
   r.setProperty('--lyr-style', cfg.lyrStyle === 'italic' ? 'italic' : 'normal');
   document.body.classList.toggle('noblur', !cfg.blur);
+  document.body.classList.toggle('noglass', !cfg.glass);
+  r.setProperty('--gl-blur', cfg.gBlur + 'px');
+  r.setProperty('--gl-op', (100 - cfg.gOp) + '%'); // suwak = przezroczystość, CSS = krycie
+  r.setProperty('--gl-gap', cfg.gFloat ? '10px' : '0px');
+  r.setProperty('--gl-rad', cfg.gFloat ? '30px' : '0px');
   document.body.classList.toggle('noqueue', !cfg.queue);
   FX.forEach(([id, k, cls]) => document.body.classList.toggle(cls, !!cfg[k]));
   fxStarsSync(); fxEqSync(); rebuildMini(); miniAuto();
@@ -1486,6 +1509,9 @@ function syncLook() { // pokaż aktualne wartości w kontrolkach
   $('fFont').value = cfg.font; $('fScale').value = cfg.scale; $('fScaleV').textContent = cfg.scale + '%';
   $('lStyle').value = cfg.lyrStyle; $('lScale').value = cfg.lyrScale; $('lScaleV').textContent = cfg.lyrScale + '%';
   $('tBlur').checked = cfg.blur; $('tQueue').checked = cfg.queue;
+  $('tGlass').checked = cfg.glass; $('tGFloat').checked = cfg.gFloat;
+  $('gBlur').value = cfg.gBlur; $('gBlurV').textContent = cfg.gBlur + ' px';
+  $('gOp').value = cfg.gOp; $('gOpV').textContent = cfg.gOp + '%';
   FX.forEach(([id, k]) => { $(id).checked = !!cfg[k]; });
   document.querySelectorAll('#tab-mini .seg').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(cfg[g.dataset.k]))));
   document.querySelectorAll('#tab-mini [data-mk]').forEach(i => { i.checked = !!cfg[i.dataset.mk]; });
@@ -1505,6 +1531,10 @@ $('fScale').oninput = e => { cfg.scale = +e.target.value; $('fScaleV').textConte
 $('lStyle').onchange = e => { cfg.lyrStyle = e.target.value; changed(); };
 $('lScale').oninput = e => { cfg.lyrScale = +e.target.value; $('lScaleV').textContent = cfg.lyrScale + '%'; changed(); };
 $('tBlur').onchange = e => { cfg.blur = e.target.checked; changed(); };
+$('tGlass').onchange = e => { cfg.glass = e.target.checked; changed(); };
+$('tGFloat').onchange = e => { cfg.gFloat = e.target.checked; changed(); };
+$('gBlur').oninput = e => { cfg.gBlur = +e.target.value; $('gBlurV').textContent = cfg.gBlur + ' px'; changed(); };
+$('gOp').oninput = e => { cfg.gOp = +e.target.value; $('gOpV').textContent = cfg.gOp + '%'; changed(); };
 $('tQueue').onchange = e => { cfg.queue = e.target.checked; changed(); };
 $('resetLook').onclick = () => { const keep = {}; FX.forEach(([id, k]) => { keep[k] = cfg[k]; }); MKEYS.forEach(k => { keep[k] = cfg[k]; }); cfg = { ...DEF, ...keep }; syncLook(); changed(); };
 document.querySelectorAll('#tab-mini .seg').forEach(g => g.querySelectorAll('button').forEach(b => { b.onclick = () => { cfg[g.dataset.k] = b.dataset.v; syncLook(); changed(); }; }));
