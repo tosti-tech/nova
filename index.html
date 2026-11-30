@@ -1780,7 +1780,9 @@ addEventListener('resize', () => { if (cfg.fxStars) fxSize(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { fxStarsSync(); fxEqSync(); } });
 
 syncLook(); applyCfg();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) { // wyrejestruj stary service worker i wyczyść jego cache, żeby nie podawał starej wersji strony
+  navigator.serviceWorker.getRegistrations().then(rs => { if (!rs.length) return; Promise.all(rs.map(r => r.unregister())).then(() => (self.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))) : 0)).then(() => { if (!sessionStorage.getItem('swCleared')) { sessionStorage.setItem('swCleared', '1'); location.reload(); } }); }).catch(() => {});
+}
 
 /* ---------- start ---------- */
 (async () => {
