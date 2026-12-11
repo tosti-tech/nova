@@ -2123,7 +2123,7 @@ function coverAccent(url) {
 }
 /* pogoda w tle: śnieg, deszcz, bańki */
 const fx2 = document.createElement('canvas'), fx2x = fx2.getContext('2d'); let wp = [], wRaf = 0;
-{ const cs = getComputedStyle($('fxCanvas')); Object.assign(fx2.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: cs.zIndex === 'auto' ? '1' : cs.zIndex }); $('fxCanvas').after(fx2); }
+Object.assign(fx2.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '1' }); document.body.append(fx2); // na wierzchu tła, pod panelami
 function weatherSync() {
   cancelAnimationFrame(wRaf); wRaf = 0; fx2.width = innerWidth; fx2.height = innerHeight; fx2x.clearRect(0, 0, fx2.width, fx2.height);
   if (cfg.weather === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
