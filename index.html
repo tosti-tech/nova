@@ -377,15 +377,26 @@
     body.lyr.lay-cine #lyrics { left:6vw; right:6vw; top:40px; bottom:190px; font-size:calc(clamp(1.9rem,4vw,3.6rem) * var(--lyr-size)); }
   }
 
+  /* ===== karaoke: słowa ===== */
+  body.kar .ln .w { display:inline-block; transition:color .14s ease, transform .18s ease, text-shadow .18s ease; }
+  body.kar .ln.cur .w { color:rgba(255,255,255,.82); }
+  body.kar .ln.cur .w.sung { color:#fff; }
+  body.kar .ln.cur .w.act { color:#fff; transform:translateY(-.06em) scale(1.13); text-shadow:0 0 .5em var(--accent), 0 0 1.2em color-mix(in srgb, var(--accent) 65%, transparent); }
   /* ===== model: Kominek ===== */
-  #fireWall { display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
-    background:radial-gradient(ellipse at 50% 100%, rgba(120,40,8,.55), transparent 65%), repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 3px, transparent 3px 52px), repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 3px, transparent 3px 104px), linear-gradient(#1c0d07, #0b0402); opacity:.92; }
+  #fireWall { --brick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M0 0H120M0 40H120M60 0V40M0 40V80M120 40V80' stroke='%23000' stroke-opacity='.55' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .55 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --hh:min(48vh,430px); display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    background:var(--brick), var(--noise), radial-gradient(ellipse at 50% 105%, rgba(150,52,10,.7), transparent 62%), linear-gradient(#26120a,#0b0402); }
+  #fireWall::after { content:""; position:absolute; inset:-20%; mix-blend-mode:screen; background:radial-gradient(ellipse at 50% 90%, rgba(255,140,50,.3), transparent 55%); animation:sway 5s ease-in-out infinite alternate; }
   body.m-fire #fireWall { display:block; }
-  #fireCv { position:absolute; inset:0; width:100%; height:100%; }
-  #hearth { position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(78vw,980px); height:min(46vh,420px); border:24px solid #4b3429; border-bottom:0; border-radius:min(240px,32vw) min(240px,32vw) 0 0;
-    background:radial-gradient(ellipse at 50% 100%, #5a1c06, #140603 70%); box-shadow:inset 0 0 90px #000, 0 0 130px rgba(255,110,30,.4), inset 0 -30px 60px rgba(255,90,20,.35); animation:hearthPulse 3.2s ease-in-out infinite; }
-  #hearth::before, #hearth::after { content:""; position:absolute; bottom:6px; width:46%; height:34px; border-radius:20px; background:linear-gradient(#5b3a22,#2a160a); box-shadow:0 0 22px rgba(255,100,20,.7); }
-  #hearth::before { left:12%; transform:rotate(-5deg); } #hearth::after { right:12%; transform:rotate(4deg); }
+  #fireCv { position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+  #fireTop { display:none; position:fixed; inset:0; width:100%; height:100%; z-index:45; pointer-events:none; } body.m-fire #fireTop { display:block; }
+  #hearth { position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(74vw,940px); height:var(--hh); box-sizing:border-box; border:26px solid #5d4538; border-bottom:0; border-radius:min(240px,30vw) min(240px,30vw) 0 0;
+    background:var(--brick), radial-gradient(ellipse at 50% 100%, #6a2208, #180703 72%); background-size:90px 60px, auto; box-shadow:inset 0 0 110px #000, 0 0 140px rgba(255,110,30,.42), inset 0 -40px 70px rgba(255,90,20,.4), inset 0 0 0 3px #2a1b14; animation:hearthPulse 3.2s ease-in-out infinite; }
+  #hearth::before, #hearth::after { content:""; position:absolute; bottom:8px; width:50%; height:40px; border-radius:22px; background:repeating-linear-gradient(95deg,#6b4527 0 7px,#4a2c16 7px 13px); box-shadow:0 0 26px rgba(255,100,20,.8), inset 0 -10px 14px rgba(255,90,0,.55); animation:logGlow 2.6s ease-in-out infinite alternate; }
+  #hearth::before { left:10%; transform:rotate(-6deg); } #hearth::after { right:10%; transform:rotate(5deg); animation-delay:-1.3s; }
+  #mantel { position:absolute; left:50%; bottom:var(--hh); transform:translateX(-50%); width:min(90vw,1150px); height:36px; border-radius:6px; background:linear-gradient(#85583a,#52331f 60%,#2b1a10); box-shadow:0 16px 34px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,220,170,.3); }
+  #mantel .cd { position:absolute; bottom:100%; width:14px; height:60px; border-radius:3px 3px 1px 1px; background:linear-gradient(90deg,#d8c7a4,#fff3d4 40%,#bda982); box-shadow:0 0 18px rgba(255,170,70,.35); } #mantel .cd:nth-child(1) { left:9%; } #mantel .cd:nth-child(2) { right:9%; }
   body.m-fire { --bg:#120704; --ink:#ffe8cc; --dim:#cfa67c; --accent:#ff8a3d; --on-accent:#2a0d03; --panel:rgba(38,16,9,.92); }
   body.m-fire #bg { filter:blur(40px) sepia(1) saturate(2.4) hue-rotate(-14deg) brightness(.3); }
   body.m-fire #aurora { display:none; }
@@ -397,14 +408,17 @@
   body.m-fire #fill { background:linear-gradient(90deg,#b3200a,#ff7a1a,#ffd36b,#ff7a1a); background-size:220% 100%; animation:shimmer 2.2s linear infinite; }
   body.m-fire #play { animation:emberPulse 2.4s ease-in-out infinite; }
   body.m-fire #cover { animation:coverGlow 3s ease-in-out infinite; }
-  body.m-fire #title { text-shadow:0 0 14px rgba(255,120,30,.55); }
+  body.m-fire #title { text-shadow:0 0 14px rgba(255,120,30,.55); filter:url(#heat); }
   body.m-fire .ln { color:rgba(255,214,170,.34); transition:color 3.2s ease, text-shadow 3.2s ease, filter 3.2s ease, opacity 3.2s ease, transform .6s ease; }
   body.m-fire .ln.cur { color:#fff1d6; text-shadow:0 0 6px #ffb347, 0 -3px 14px #ff7a1a, 0 -8px 28px #d6330a; animation:emerge 1s ease-out, lineFlick 2.2s ease-in-out 1s infinite; }
   body.m-fire .ln.ash { color:#6d645c; filter:grayscale(.8) blur(.5px); opacity:.5; text-shadow:none; }
+  body.m-fire.kar .ln.cur .w.act { color:#fff6d0; text-shadow:0 0 10px #ffb347, 0 -4px 22px #ff6a00, 0 -9px 36px #d6330a; }
   @keyframes emerge { from { opacity:0; transform:translateY(34px) scale(.95); filter:blur(8px) brightness(2.4); } to { opacity:1; transform:scale(1.05); filter:none; } }
   @keyframes lineFlick { 0%,100% { text-shadow:0 0 6px #ffb347, 0 -3px 14px #ff7a1a, 0 -8px 28px #d6330a; } 50% { text-shadow:0 0 10px #ffd27a, 0 -6px 20px #ff8a2a, 0 -12px 38px #e63e0a; } }
   @keyframes flameUp { 0% { opacity:1; transform:translateY(0) scaleY(1.15); } 100% { opacity:0; transform:translateY(-35%) scaleY(1); } }
-  @keyframes hearthPulse { 0%,100% { box-shadow:inset 0 0 90px #000, 0 0 110px rgba(255,110,30,.32), inset 0 -30px 60px rgba(255,90,20,.3); } 50% { box-shadow:inset 0 0 90px #000, 0 0 160px rgba(255,130,40,.5), inset 0 -30px 70px rgba(255,110,30,.5); } }
+  @keyframes hearthPulse { 0%,100% { box-shadow:inset 0 0 110px #000, 0 0 120px rgba(255,110,30,.34), inset 0 -40px 70px rgba(255,90,20,.35), inset 0 0 0 3px #2a1b14; } 50% { box-shadow:inset 0 0 110px #000, 0 0 170px rgba(255,130,40,.55), inset 0 -40px 80px rgba(255,110,30,.55), inset 0 0 0 3px #2a1b14; } }
+  @keyframes logGlow { from { filter:brightness(.85); } to { filter:brightness(1.35); } }
+  @keyframes sway { from { transform:translateX(-4%) scale(1); opacity:.7; } to { transform:translateX(4%) scale(1.08); opacity:1; } }
   @keyframes shimmer { to { background-position:-220% 0; } }
   @keyframes emberPulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,120,30,.55); } 50% { box-shadow:0 0 0 14px rgba(255,120,30,0); } }
   @keyframes coverGlow { 0%,100% { box-shadow:0 18px 60px rgba(255,90,20,.35); } 50% { box-shadow:0 18px 100px rgba(255,150,40,.65); } }
@@ -512,7 +526,7 @@
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v6</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v7 kominek + karaoke</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -534,6 +548,7 @@
       <div class="set-row"><span>Rozmiar tekstu <em id="fScaleV"></em></span><input id="fScale" type="range" min="85" max="130" step="5"></div>
       <div class="set-row"><span>Styl tekstu piosenek</span><select id="lStyle"><option value="normal">Zwykły</option><option value="bold">Pogrubiony</option><option value="italic">Kursywa</option></select></div>
       <div class="set-row"><span>Rozmiar tekstu piosenek <em id="lScaleV"></em></span><input id="lScale" type="range" min="70" max="160" step="5"></div>
+      <div class="set-row"><span>Karaoke: podświetlanie słów<small>Cała linijka świeci, a słowo śpiewane w tej chwili najmocniej (czas słów jest szacowany)</small></span><input id="tKar" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Model wyglądu<small>Oryginalny albo Kominek: ogień, żar, popiół i płonące panele</small></span><select id="lMod"><option value="orig">Oryginalny</option><option value="fire">Kominek</option></select></div>
       <div class="set-row"><span>Układ tekstu<small>Na komputerze: klasyczny, duża okładka z tekstem po prawej albo kino</small></span><select id="lLay"><option value="classic">Klasyczny</option><option value="split">Okładka + tekst</option><option value="cine">Kino</option><option value="vinyl">Winyl</option><option value="min">Minimalistyczny</option></select></div>
       <div class="set-row"><span>Akcent z okładki<small>Kolor przycisków dopasowuje się do okładki</small></span><input id="tAuto" class="tg" type="checkbox"></div>
@@ -1805,7 +1820,7 @@ const THEMES = [['Ciemny', '#d0d0d8', '#0e0e10'], ['AMOLED (czarny)', '#e8e8e8',
   ['Róż', '#ff7eb6', '#25121d'], ['Błękit', '#5cc8ff', '#0f1a26'], ['Czerwień', '#ff6b5e', '#221213']];
 const FX = [['fxBar', 'fxBar', 'fx-bar'], ['fxGlow', 'fxGlow', 'fx-glow'], ['fxPulse', 'fxPulse', 'fx-pulse'], ['fxTilt', 'fxTilt', 'fx-tilt'], ['fxAurora', 'fxAurora', 'fx-aurora'], ['fxEq', 'fxEq', 'fx-eq'], ['fxStars', 'fxStars', 'fx-stars'], ['fxSpot', 'fxSpot', 'fx-spot'], ['fxGrain', 'fxGrain', 'fx-grain'], ['fxVig', 'fxVig', 'fx-vig']];
 const MKEYS = Object.keys(DEF).filter(k => /^m[A-Z]/.test(k));
-let cfg = { ...DEF, lyrLayout: 'classic', autoAccent: false, weather: 'off', model: 'orig' };
+let cfg = { ...DEF, lyrLayout: 'classic', autoAccent: false, weather: 'off', model: 'orig', karaoke: true };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('cfg') || '{}')); } catch (e) {}
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function applyCfg() {
@@ -2118,6 +2133,7 @@ syncLook(); applyCfg();
 var extraReady = false; // applyCfg() wywołuje się przy starcie, zanim zadeklarowane są zmienne dodatków
 function extraCfg() {
   const b = document.body;
+  b.classList.toggle('kar', !!cfg.karaoke);
   ['classic', 'split', 'cine', 'vinyl', 'min'].forEach(k => b.classList.toggle('lay-' + k, cfg.lyrLayout === k || (k === 'split' && cfg.lyrLayout === 'vinyl')));
   if (!extraReady) return;
   if (cfg.autoAccent && accAuto) setAccent(accAuto);
@@ -2357,49 +2373,92 @@ $('likedBy').onclick = () => {
   });
 };
 
-/* ---------- model Kominek: żar, płomienie, popiół, płonące panele ---------- */
-const frWall = document.createElement('div'); frWall.id = 'fireWall'; frWall.innerHTML = '<div id="hearth"></div><canvas id="fireCv"></canvas>'; $('fxCanvas').after(frWall);
-document.body.insertAdjacentHTML('beforeend', '<svg id="flameSvg" width="0" height="0" style="position:absolute"><filter id="flame" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="1.7s" values=".012 .05;.02 .09;.004 .02" begin="indefinite" fill="freeze"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0"><animate attributeName="scale" values="36;22;0" dur="1.7s" begin="indefinite" fill="freeze"/></feDisplacementMap></filter></svg>');
-const frCv = $('fireCv'), frX = frCv.getContext('2d'); let frF = [], frE = [], frA = [], frRaf = 0;
+/* ---------- karaoke: podświetlanie słów (czas szacowany z długości słów i odstępu między linijkami) ---------- */
+function wordPaint() {
+  if (!cfg.karaoke || !lyr.lines || lyr.idx < 0) return;
+  const l = lyr.lines[lyr.idx]; if (!l || !l.el.classList.contains('cur')) return;
+  if (!l.w) {
+    const txt = l.el.textContent; l.w = [];
+    if (txt !== '♪') { l.el.textContent = ''; txt.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) l.el.append(t); else { const e = document.createElement('span'); e.className = 'w'; e.textContent = t; l.el.append(e); l.w.push(e); } }); }
+    l.wt = l.w.map(e => { const t = e.textContent; return Math.max(2, t.replace(/[^\p{L}\p{N}]/gu, '').length) + (/[,.!?;:…—-]$/.test(t) ? 2.5 : 0); });
+    l.wsum = l.wt.reduce((x, y) => x + y, 0);
+  }
+  if (!l.w.length) return;
+  const pos = st.pos + (st.paused ? 0 : Date.now() - st.at), nx = lyr.lines[lyr.idx + 1], gap = (nx ? nx.t : l.t + 5000) - l.t;
+  const sing = Math.min(gap * .94, Math.max(900, l.wsum * 95)), q = Math.max(0, Math.min(1, (pos - l.t) / sing)) * l.wsum;
+  let c = 0, a = 0; for (; a < l.w.length - 1 && c + l.wt[a] <= q; a++) c += l.wt[a];
+  const key = a + (q >= l.wsum ? 100 : 0); if (l.ak === key) return; l.ak = key;
+  l.w.forEach((e, i) => { e.classList.toggle('sung', i < a || q >= l.wsum); e.classList.toggle('act', i === a && q < l.wsum); });
+}
+{ const _sl = syncLyrics; syncLyrics = function (f, i) { _sl.call(this, f, i); wordPaint(); }; }
+$('tKar').checked = cfg.karaoke; $('tKar').onchange = e => { cfg.karaoke = e.target.checked; changed(); };
+
+/* ---------- model Kominek: ogień z sprite'ów, dym, żar, świece, popiół, płonące panele ---------- */
+const frWall = document.createElement('div'); frWall.id = 'fireWall'; frWall.innerHTML = '<div id="mantel"><i class="cd"></i><i class="cd"></i></div><div id="hearth"></div><canvas id="fireCv"></canvas>'; $('fxCanvas').after(frWall);
+const frTopCv = document.createElement('canvas'); frTopCv.id = 'fireTop'; document.body.append(frTopCv);
+document.body.insertAdjacentHTML('beforeend', '<svg id="flameSvg" width="0" height="0" style="position:absolute"><filter id="flame" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="1.7s" values=".012 .05;.02 .09;.004 .02" begin="indefinite" fill="freeze"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0"><animate attributeName="scale" values="36;22;0" dur="1.7s" begin="indefinite" fill="freeze"/></feDisplacementMap></filter><filter id="heat" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".01 .08" numOctaves="1" seed="2" result="h"><animate attributeName="baseFrequency" dur="4s" values=".01 .08;.014 .11;.01 .08" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="h" scale="2.2"/></filter></svg>');
+const frCv = $('fireCv'), frX = frCv.getContext('2d'), frT = frTopCv.getContext('2d');
+let frLast = 0, frF = [], frE = [], frA = [], frS = [], frRaf = 0, frIg = null, frG = { bx: 0, hw: 300, by: 0, top: 0, cd: [] };
 const rnd = (a, b) => a + Math.random() * (b - a);
+function mkSpr(stops) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
+const sprHot = mkSpr([[0, 'rgba(255,226,140,.9)'], [.3, 'rgba(255,172,52,.7)'], [.65, 'rgba(255,100,15,.3)'], [1, 'rgba(255,60,0,0)']]);
+const sprMid = mkSpr([[0, 'rgba(255,190,70,.9)'], [.4, 'rgba(255,100,15,.5)'], [1, 'rgba(200,30,0,0)']]);
+const sprRed = mkSpr([[0, 'rgba(225,60,10,.65)'], [1, 'rgba(120,10,0,0)']]);
+const sprSmoke = mkSpr([[0, 'rgba(95,85,80,.4)'], [1, 'rgba(60,55,50,0)']]);
+function frGeo() {
+  const h = $('hearth').getBoundingClientRect();
+  frG = { bx: h.left + h.width / 2, hw: h.width / 2 - 26, by: h.bottom - 34, top: h.top, cd: [...frWall.querySelectorAll('.cd')].map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top - 2]; }) };
+}
+function frSize() { frCv.width = frTopCv.width = innerWidth; frCv.height = frTopCv.height = innerHeight; frGeo(); }
 function fireSync() {
   cancelAnimationFrame(frRaf); frRaf = 0; document.body.classList.toggle('m-fire', cfg.model === 'fire');
-  if (cfg.model !== 'fire') return;
-  frCv.width = innerWidth; frCv.height = innerHeight; frF = []; frE = []; frA = [];
+  if (cfg.model !== 'fire') { frX.clearRect(0, 0, frCv.width, frCv.height); frT.clearRect(0, 0, frTopCv.width, frTopCv.height); return; }
+  frSize(); frF = []; frE = []; frA = []; frS = []; frLast = 0;
   const loop = t => {
-    const W = frCv.width, H = frCv.height, hw = Math.min(W * .78, 980) / 2, bx = W / 2, by = H - 30, fl = .75 + .25 * Math.sin(t / 130) * Math.sin(t / 370 + 1);
-    frX.globalCompositeOperation = 'source-over'; frX.clearRect(0, 0, W, H); frX.globalCompositeOperation = 'lighter';
-    const g = frX.createRadialGradient(bx, by, 10, bx, by, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(255,120,30,' + .24 * fl + ')'); g.addColorStop(1, 'rgba(255,60,0,0)'); frX.fillStyle = g; frX.fillRect(0, 0, W, H);
-    for (let i = 0; i < 7; i++) frF.push({ x: bx + rnd(-.4, .4) * hw, y: by, vy: rnd(2.4, 5.4), l: 0, m: rnd(46, 86), r: rnd(16, 40), p: rnd(0, 6) });
+    const dt = Math.min(3, (t - (frLast || t)) / 16.67 || 1); frLast = t; const W = frCv.width, H = frCv.height, G = frG, fl = .78 + .22 * Math.sin(t / 120) * Math.sin(t / 330 + 1) + .05 * Math.sin(t / 47);
+    frX.globalCompositeOperation = 'source-over'; frX.globalAlpha = 1; frX.clearRect(0, 0, W, H); frT.clearRect(0, 0, W, H);
+    if (Math.random() < .35 * dt) frS.push({ x: G.bx + rnd(-.25, .25) * G.hw, y: G.top + 40, vy: -rnd(.5, 1.1), l: 0, m: rnd(150, 230), r: rnd(40, 80), p: rnd(0, 6) });
+    for (let i = frS.length - 1; i >= 0; i--) { const m = frS[i]; m.l += dt; const k = m.l / m.m; if (k >= 1) { frS.splice(i, 1); continue; } m.y += m.vy * dt; m.x += Math.sin(t / 700 + m.p) * .5 * dt; const r = m.r * (1 + k * 1.6); frX.globalAlpha = .55 * (1 - k) * Math.min(1, k * 6); frX.drawImage(sprSmoke, m.x - r, m.y - r, r * 2, r * 2); }
+    frX.globalCompositeOperation = 'lighter';
+    const g = frX.createRadialGradient(G.bx, G.by - 40, 10, G.bx, G.by - 40, Math.max(W, H) * .8); g.addColorStop(0, 'rgba(255,125,35,' + .27 * fl + ')'); g.addColorStop(1, 'rgba(255,60,0,0)'); frX.globalAlpha = 1; frX.fillStyle = g; frX.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) { frX.globalAlpha = Math.max(0, (.35 + .35 * Math.sin(t / 400 + i * 1.7)) * fl); frX.drawImage(sprMid, G.bx + (i / 25 - .5) * G.hw * 1.5 - 24, G.by - 8 - (i % 3) * 5, 48, 28); }
+    for (let i = 0, n = Math.round(11 * dt); i < n; i++) { const u = (Math.random() + Math.random() + Math.random()) / 3 - .5, c = 1 - Math.abs(u) * 2; frF.push({ x: G.bx + u * G.hw, y: G.by - rnd(0, 10), vy: rnd(2.6, 4) + c * 3.2, l: 0, m: rnd(44, 70) + c * 26, r: rnd(30, 52) * (.55 + c * .7), p: rnd(0, 6) }); }
     for (let i = frF.length - 1; i >= 0; i--) {
-      const f = frF[i]; f.l++; f.y -= f.vy; f.x += Math.sin(t / 220 + f.p) * .7 + (bx - f.x) * .006; const k = 1 - f.l / f.m;
-      if (k <= 0) { frF.splice(i, 1); continue; }
-      frX.fillStyle = 'hsla(' + (8 + 46 * (1 - k)) + ',100%,' + (38 + 28 * (1 - k)) + '%,' + (.16 * k + .02) + ')'; frX.beginPath(); frX.arc(f.x, f.y, f.r * (.35 + .65 * k), 0, 6.3); frX.fill();
+      const f = frF[i]; f.l += dt; const k = f.l / f.m; if (k >= 1) { frF.splice(i, 1); continue; }
+      f.y -= f.vy * dt * (1 - k * .3); f.x += (Math.sin(t / 170 + f.p + f.y / 55) * (1 + 1.4 * k) + (G.bx - f.x) * .006 * k) * dt; f.x = Math.max(G.bx - G.hw * .7, Math.min(G.bx + G.hw * .7, f.x));
+      const sz = f.r * (1 - k * .55); frX.globalAlpha = Math.min(1, (1 - k) * 1.7) * fl * (k < .2 ? .32 : .55); frX.drawImage(k < .2 ? sprHot : k < .6 ? sprMid : sprRed, f.x - sz, f.y - sz * 1.3, sz * 2, sz * 2.6);
     }
-    if (Math.random() < .5) frE.push({ x: bx + rnd(-.3, .3) * hw, y: by - 40, vx: rnd(-.4, .4), vy: -rnd(.8, 2.6), l: 0, m: rnd(140, 300), s: rnd(1, 2.8), p: rnd(0, 6) });
+    G.cd.forEach(([x, y], i) => { const j = 1 + .18 * Math.sin(t / 90 + i * 2) + .1 * Math.sin(t / 37 + i); frX.globalAlpha = .9; frX.drawImage(sprHot, x - 9 * j, y - 30 * j, 18 * j, 36 * j); frX.globalAlpha = .35; frX.drawImage(sprMid, x - 40, y - 52, 80, 80); });
+    if (Math.random() < .6 * dt) frE.push({ x: G.bx + rnd(-.35, .35) * G.hw, y: G.by - 60, vx: rnd(-.5, .5), vy: -rnd(1, 3.2), l: 0, m: rnd(110, 300), s: rnd(5, 13), p: rnd(0, 6) });
+    const cur = document.body.classList.contains('lyr') && document.querySelector('.ln.cur');
+    if (cur) { const r = cur.getBoundingClientRect(); if (r.width) { if (Math.random() < .7) frE.push({ x: r.left + rnd(0, r.width), y: r.top + rnd(0, r.height * .6), vx: rnd(-.3, .3), vy: -rnd(.5, 1.6), l: 0, m: rnd(50, 110), s: rnd(4, 9), p: rnd(0, 6) }); if (Math.random() < .5) frA.push({ x: r.left + rnd(0, r.width), y: r.top - rnd(0, 80), vy: rnd(.3, .9), p: rnd(0, 6), s: rnd(1, 2.8), l: 0, m: rnd(100, 200) }); } }
     for (let i = frE.length - 1; i >= 0; i--) {
-      const e = frE[i]; e.l++; e.x += e.vx + Math.sin(t / 300 + e.p) * .5; e.y += e.vy; e.vy *= .995; const k = 1 - e.l / e.m;
-      if (k <= 0 || e.y < -10) { frE.splice(i, 1); continue; }
-      frX.fillStyle = 'rgba(255,' + Math.round(120 + 100 * k) + ',50,' + (.85 * k * (.6 + .4 * Math.sin(t / 60 + e.p))) + ')'; frX.beginPath(); frX.arc(e.x, e.y, e.s, 0, 6.3); frX.fill();
+      const e = frE[i]; e.l += dt; const k = e.l / e.m; if (k >= 1 || e.y < -20) { frE.splice(i, 1); continue; }
+      e.x += (e.vx + Math.sin(t / 300 + e.p) * .5) * dt; e.y += e.vy * dt; e.vy *= Math.pow(.996, dt); const sz = e.s * (.6 + .4 * Math.sin(t / 60 + e.p)); frX.globalAlpha = (1 - k) * .9; frX.drawImage(sprHot, e.x - sz, e.y - sz, sz * 2, sz * 2);
     }
     frX.globalCompositeOperation = 'source-over';
-    if (document.body.classList.contains('lyr') && Math.random() < .3) frA.push({ x: rnd(0, W), y: -6, vy: rnd(.3, 1), p: rnd(0, 6), s: rnd(1, 2.6) });
-    for (let i = frA.length - 1; i >= 0; i--) { const a = frA[i]; a.y += a.vy; a.x += Math.sin(t / 900 + a.p) * .5; if (a.y > H) { frA.splice(i, 1); continue; } frX.fillStyle = 'rgba(150,140,130,.45)'; frX.fillRect(a.x, a.y, a.s, a.s * .7); }
+    for (let i = frA.length - 1; i >= 0; i--) { const a = frA[i]; a.l += dt; const k = a.l / a.m; if (k >= 1) { frA.splice(i, 1); continue; } a.y += a.vy * dt; a.x += Math.sin(t / 900 + a.p) * .5 * dt; frX.globalAlpha = .5 * (1 - k); frX.fillStyle = '#9a8f86'; frX.fillRect(a.x, a.y, a.s, a.s * .7); }
+    if (frIg) {
+      const q = (performance.now() - frIg.t0) / 1500; if (q > 1) frIg = null;
+      else { const r = frIg.el.getBoundingClientRect(), fy = r.bottom - q * r.height; frT.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 26; i++) { const sz = rnd(26, 62), x = r.left + Math.random() * r.width, y = fy + rnd(-50, 70); frT.globalAlpha = (1 - q * .55) * rnd(.35, .8); frT.drawImage(Math.random() < .4 ? sprHot : sprMid, x - sz, y - sz * 1.3, sz * 2, sz * 2.6); }
+        if (Math.random() < .8) frE.push({ x: r.left + rnd(0, r.width), y: fy, vx: rnd(-1, 1), vy: -rnd(1, 3), l: 0, m: rnd(40, 90), s: rnd(4, 9), p: rnd(0, 6) }); }
+    }
     frRaf = requestAnimationFrame(loop);
   };
   frRaf = requestAnimationFrame(loop);
 }
-function frBurst() { const W = frCv.width, H = frCv.height, hw = Math.min(W * .78, 980) / 2; for (let i = 0; i < 70; i++) frE.push({ x: W / 2 + rnd(-.4, .4) * hw, y: H - 70, vx: rnd(-2.5, 2.5), vy: -rnd(2, 7), l: 0, m: rnd(60, 150), s: rnd(1.4, 3.4), p: rnd(0, 6) }); }
+function frBurst() { const G = frG; for (let i = 0; i < 80; i++) frE.push({ x: G.bx + rnd(-.4, .4) * G.hw, y: G.by - 50, vx: rnd(-2.6, 2.6), vy: -rnd(2, 7.5), l: 0, m: rnd(60, 150), s: rnd(5, 12), p: rnd(0, 6) }); }
 function ignite(el) {
   if (!extraReady || cfg.model !== 'fire' || !el) return;
-  el.classList.remove('ign'); void el.offsetWidth; el.classList.add('ign');
-  document.querySelectorAll('#flameSvg animate').forEach(a => { try { a.beginElement(); } catch (e) {} });
+  el.classList.remove('ign'); void el.offsetWidth; el.classList.add('ign'); frIg = { el, t0: performance.now() };
+  document.querySelectorAll('#flameSvg animate').forEach(a => { try { if (a.parentNode.id === 'flame' || a.parentNode.parentNode.id === 'flame') a.beginElement(); } catch (e) {} });
   clearTimeout(el._ig); el._ig = setTimeout(() => el.classList.remove('ign'), 1800);
 }
 ['panel', 'tracks'].forEach(id => { const el = $(id); let was = el.classList.contains('open'); new MutationObserver(() => { const now = el.classList.contains('open'); if (now && !was) ignite(el); was = now; }).observe(el, { attributes: true, attributeFilter: ['class'] }); });
 { const li = $('lyrInner'); new MutationObserver(() => { const ls = [...li.querySelectorAll('.ln')], c = ls.findIndex(x => x.classList.contains('cur')); ls.forEach((x, i) => x.classList.toggle('ash', c > 0 && i < c)); }).observe(li, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); }
 $('lMod').value = cfg.model; $('lMod').onchange = e => { cfg.model = e.target.value; changed(); fireSync(); say('Model: ' + e.target.selectedOptions[0].textContent); };
-addEventListener('resize', () => { if (cfg.model === 'fire') { frCv.width = innerWidth; frCv.height = innerHeight; } });
+addEventListener('resize', () => { if (cfg.model === 'fire') frSize(); });
 extraReady = true; extraCfg();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
