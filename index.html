@@ -529,6 +529,15 @@ body.m-custom.c-plOwn #play{background:var(--c-plBg);color:var(--c-plIc)}
 body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-btR)}body.m-custom.c-btBg #ctrl button:not(#play){background:color-mix(in srgb,var(--c-btBc) 12%,transparent)}
 @media(min-width:1001px){body.c-lvOn.lyr.lay-split #lvol{display:flex;left:3vw;right:auto;bottom:74px;width:min(40vw,62vh)}body.c-lvOn.lyr.lay-cine #lvol,body.c-lvOn.lyr.lay-min #lvol{display:flex}}
 @media(max-width:1000px){body.c-lvOn.lyr #lvol{display:flex}}
+  #coverTop{position:sticky;top:-8px;z-index:2;background:var(--panel);padding:8px 0}
+  #coverTop label{display:flex;align-items:center;justify-content:space-between;gap:12px}#coverTop small{display:block;color:var(--dim)}
+  #ctPv{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;border:5px solid;border-width:0 0 0 14px}
+  #ctPv i{width:46px;height:46px;border-radius:8px;flex:none}#ctPv div{flex:1;min-width:0;display:flex;flex-direction:column}#ctPv em{height:4px;width:60%;border-radius:4px;margin-top:4px}
+  #ctPv u{text-decoration:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+  .pv{position:relative;overflow:hidden;flex:none;width:112px;height:40px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.07);white-space:nowrap;font-size:.8rem}
+  .pv s,.pv u{text-decoration:none}
+  .fcb{flex:none;font-size:.72rem;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.1)}.fcb.on{background:var(--accent);color:var(--on-accent)}
+  @media(max-width:520px){.pv{width:70px;font-size:.66rem}}
 </style>
 </head>
 <body>
@@ -629,11 +638,15 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
     <button id="setClose" aria-label="Zamknij ustawienia">×</button>
   </header>
   <div id="setBody">
+    <div id="coverTop">
+      <label><span><b>Dopasuj wszystko do okładki</b><small id="ctNote"></small></span><input id="tAll" class="tg" type="checkbox"></label>
+      <div id="ctPv"><i></i><div><b>Przykładowy tytuł</b><span>Tu leci refren piosenki</span><em></em></div><u>▶</u></div>
+    </div>
     <div class="tab" id="tab-gen">
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v12 własny wygląd</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v13 kolory z okładki</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -659,7 +672,6 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
       <div class="set-row"><span>Efekt przy kursorze<small>Kominek: kursor lekko się żarzy i sypie iskry. Cmentarz: za kursorem płyną duchy</small></span><input id="tCur" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Model wyglądu<small>Oryginalny, Kominek (ogień i żar) albo Cmentarz (mroczna noc, mgła, duchy)</small></span><select id="lMod"><option value="orig">Oryginalny</option><option value="fire">Kominek</option><option value="grave">Cmentarz</option><option value="custom">Własny</option></select></div>
       <div class="set-row"><span>Układ tekstu<small>Na komputerze: klasyczny, duża okładka z tekstem po prawej albo kino</small></span><select id="lLay"><option value="classic">Klasyczny</option><option value="split">Okładka + tekst</option><option value="cine">Kino</option><option value="vinyl">Winyl</option><option value="min">Minimalistyczny</option></select></div>
-      <div class="set-row"><span>Akcent z okładki<small>Kolor przycisków dopasowuje się do okładki</small></span><input id="tAuto" class="tg" type="checkbox"></div>
       <button id="resetLook" class="danger">Przywróć domyślne</button>
     </div>
     <div class="tab" id="tab-fx" hidden>
@@ -1216,7 +1228,7 @@ function miniAuto() { try { navigator.mediaSession.setActionHandler('enterpictur
 function paintMini(pos) {
   if (!miniW || miniW.closed || !miniE) return;
   const e = miniE, r = e.w.document.documentElement.style, cs = getComputedStyle(document.documentElement);
-  r.setProperty('--accent', cfg.accent); r.setProperty('--bg', cfg.bg); r.setProperty('--ts', cfg.mText / 100);
+  r.setProperty('--accent', eff().accent); r.setProperty('--bg', eff().bg); r.setProperty('--ts', cfg.mText / 100);
   ['--ink', '--dim', '--on-accent'].forEach(k => r.setProperty(k, cs.getPropertyValue(k)));
   const key = nowT ? nowT.uri : '';
   if (key !== e.key) {
@@ -1263,7 +1275,7 @@ function vmDraw() {
   const key = nowT ? nowT.uri : ''; if (key !== m.key) vmLoad(nowT);
   const now = Date.now(), cs = getComputedStyle(document.documentElement);
   const ink = cs.getPropertyValue('--ink').trim() || '#fff', dim = cs.getPropertyValue('--dim').trim() || '#aaa';
-  const bg = cfg.bg, ac = cfg.accent, ts = cfg.mText / 100, L = cfg.mLayout, shape = cfg.mShape;
+  const bg = eff().bg, ac = eff().accent, ts = cfg.mText / 100, L = cfg.mLayout, shape = cfg.mShape;
   if (!st.paused && cfg.mSpin && shape === 'circle') m.ang += (now - m.last) / 9000 * Math.PI * 2;
   m.last = now;
   // tło
@@ -1933,7 +1945,36 @@ const MKEYS = Object.keys(DEF).filter(k => /^m[A-Z]/.test(k));
 let cfg = { ...DEF, lyrLayout: 'classic', autoAccent: false, weather: 'off', model: 'orig', karaoke: true, weatherTop: false, fireCursor: true };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('cfg') || '{}')); } catch (e) {}
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+/* ---------- kolory z okładki ---------- */
+var coverHS = null, pvReady = false;
+// [przesunięcie barwy, nasycenie, jasność] dla każdego koloru
+var ROLE = { accent:[0,1,.68], panel:[0,.7,.11], bg:[0,.7,.08], bgCol:[0,.7,.09], bgCol2:[45,.8,.2], ovCol:[0,.5,.05], curC:[0,1,.7], lnCol:[0,.4,.72], lnCur:[0,.5,.95], lnGc:[0,1,.65], stC:[0,.6,.1], gradA:[0,1,.68], gradB:[50,1,.72], glC:[0,.6,.16], kHi:[0,1,.78], kLo:[0,.3,.65], cvBc:[0,.8,.7], cvSc:[0,1,.45], barC:[0,1,.68], barB:[0,.4,.28], plBg:[0,1,.68], plIc:[0,.7,.1], btBc:[0,1,.68] };
+function hsl(h, s, l) { const a = s * Math.min(l, 1 - l); return '#' + [0, 8, 4].map(n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }).join(''); }
+function onC(h) { const c = rgb(h); return .299 * c[0] + .587 * c[1] + .114 * c[2] > 150 ? '#1b1423' : '#ffffff'; }
+function fromCover(k) { return !!(cfg.coverAll || (cfg.fc || {})[k]); }
+function eff() {
+  if (!coverHS) return cfg;
+  const o = { ...cfg, cu: cfg.cu && { ...cfg.cu } };
+  for (const k in ROLE) {
+    if (!fromCover(k)) continue;
+    const [dh, sm, l] = ROLE[k], v = hsl((coverHS.h + dh) % 360, coverHS.s * sm, l);
+    if (k === 'accent' || k === 'panel' || k === 'bg') o[k] = v; else if (o.cu) o.cu[k] = v;
+  }
+  if (cfg.coverAll) o.blur = true;
+  return o;
+}
 function applyCfg() {
+  const own = cfg; cfg = eff();
+  try {
+    applyCore();
+    const b = document.body.style, set = (n, on, v) => on && coverHS ? b.setProperty(n, v) : b.removeProperty(n);
+    set('--accent', fromCover('accent'), cfg.accent); set('--on-accent', fromCover('accent'), onC(cfg.accent));
+    set('--bg', fromCover('bg'), cfg.bg); set('--panel', fromCover('panel'), cfg.panel + 'f2');
+    set('--ink', cfg.coverAll, coverHS && hsl(coverHS.h, coverHS.s * .5, .95)); set('--dim', cfg.coverAll, coverHS && hsl(coverHS.h, coverHS.s * .3, .72));
+  } finally { cfg = own; }
+  paintPv();
+}
+function applyCore() {
   const r = document.documentElement.style, pn = rgb(cfg.panel), ac = rgb(cfg.accent);
   r.setProperty('--accent', cfg.accent);
   r.setProperty('--bg', cfg.bg);
@@ -2247,7 +2288,7 @@ function extraCfg() {
   b.classList.toggle('kar', !!cfg.karaoke);
   ['classic', 'split', 'cine', 'vinyl', 'min'].forEach(k => b.classList.toggle('lay-' + k, cfg.lyrLayout === k || (k === 'split' && cfg.lyrLayout === 'vinyl')));
   if (!extraReady) return;
-  if (cfg.autoAccent && accAuto) setAccent(accAuto);
+  
   weatherSync(); fireSync(); graveSync();
   if (lyr.lines) setTimeout(() => place(true), 60);
 }
@@ -2281,7 +2322,7 @@ function coverAccent(url) {
       if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
       const sat = d < .08 ? 0 : .6;
       const hex = '#' + [5, 3, 1].map(n => { const k = (n + h) % 6; return Math.round(255 * (.68 - .68 * sat * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
-      accAuto = hex; if (cfg.autoAccent) setAccent(hex);
+      accAuto = hex; coverHS = { h: h * 60, s: sat ? .65 : 0, url }; applyCfg();
     } catch (e) {}
   };
   im.src = url;
@@ -2313,9 +2354,8 @@ function weatherSync() {
 }
 addEventListener('resize', () => { if (cfg.weather !== 'off') { fx2.width = innerWidth; fx2.height = innerHeight; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(wRaf); wRaf = 0; } else weatherSync(); });
-$('lLay').value = cfg.lyrLayout; $('tAuto').checked = cfg.autoAccent; $('fxW').value = cfg.weather;
+$('lLay').value = cfg.lyrLayout; $('fxW').value = cfg.weather;
 $('lLay').onchange = e => { cfg.lyrLayout = e.target.value; changed(); };
-$('tAuto').onchange = e => { cfg.autoAccent = e.target.checked; changed(); };
 $('tWTop').checked = cfg.weatherTop; $('tWTop').onchange = e => { cfg.weatherTop = e.target.checked; changed(); weatherSync(); };
 $('tCur').checked = cfg.fireCursor; $('tCur').onchange = e => { cfg.fireCursor = e.target.checked; changed(); };
 $('fxW').onchange = e => { cfg.weather = e.target.value; changed(); weatherSync(); say('Pogoda w tle: ' + e.target.selectedOptions[0].textContent); };
@@ -2943,6 +2983,62 @@ function cuBuild2() {
 }
 cuBuild(); cuBuild2(); cuPre(); cuReady = true; cuApply();
 Promise.all([cuIGet('bg'), cuIGet('cur')]).then(([a, b]) => { cuIM.bg = a; cuIM.cur = b; cuApply(); });
+
+/* ---------- podglądy w ustawieniach ---------- */
+function keyOf(i) { return { cAccent: 'accent', cPanel: 'panel', cBg: 'bg' }[i.id] || i.dataset.k; }
+function setFc(k, v) {
+  cfg.fc = { ...(cfg.fc || {}) };
+  if (cfg.coverAll) { cfg.coverAll = false; for (const r in ROLE) cfg.fc[r] = true; }
+  cfg.fc[k] = v;
+}
+function paintPv() {
+  if (!pvReady) return;
+  const e = eff(), cu = e.cu || {}, font = (FONTS[e.font] || FONTS.segoe)[1];
+  const art = coverHS ? 'url(&quot;' + coverHS.url + '&quot;)' : 'linear-gradient(135deg,#7b5cff,#f5b942)';
+  const lyric = 'font-weight:' + (e.lyrStyle === 'bold' ? 700 : 400) + ';font-style:' + (e.lyrStyle === 'italic' ? 'italic' : 'normal') + ';font-size:' + 13 * e.lyrScale / 100 + 'px';
+  const layer = css => '<s style="position:absolute;inset:-6px;background:' + art + ' center/cover;' + css + '"></s>';
+  $('tAll').checked = !!cfg.coverAll;
+  $('ctNote').textContent = coverHS ? 'Kolory zmieniają się z każdą piosenką' : 'Włącz piosenkę, żeby zobaczyć kolory z okładki';
+  const c = $('ctPv'), [pic, txt, play] = c.children;
+  c.style.cssText = 'background:' + e.bg + ';border-color:' + e.panel + ';font-family:' + font;
+  pic.style.background = coverHS ? 'url("' + coverHS.url + '") center/cover' : 'linear-gradient(135deg,#7b5cff,#f5b942)';
+  txt.children[1].style.cssText = lyric + ';color:' + e.accent;
+  txt.children[2].style.background = e.accent;
+  play.style.cssText = 'background:' + e.accent + ';color:' + onC(e.accent);
+  $('settings').querySelectorAll('.pv').forEach(p => {
+    const k = p.dataset.for; let t = 'Przykładowy tekst', css = '';
+    if (p.inp) {
+      const v = (k === 'accent' || k === 'panel' || k === 'bg' ? e[k] : cu[k]) || p.inp.value;
+      p.inp.value = v; p.btn.classList.toggle('on', fromCover(k));
+      if (k === 'accent') { t = '▶ Graj'; css = 'background:' + v + ';color:' + onC(v); }
+      else if (/^(panel|bg|bgCol|bgCol2|ovCol|glC|plBg|barB)$/.test(k)) { t = 'Tekst'; css = 'background:' + v + ';color:' + onC(v); }
+      else { t = 'Aa Tekst'; css = 'color:' + v + ';background:' + (onC(v) === '#ffffff' ? '#ddd' : '#111'); }
+    }
+    else if (k === 'fFont') css = 'font-family:' + font;
+    else if (k === 'fScale') { t = 'Aa Tekst'; css = 'font-size:' + 14 * e.scale / 100 + 'px'; }
+    else if (k === 'lStyle' || k === 'lScale') { t = 'Tu leci refren'; css = lyric; }
+    else if (k === 'tKar') t = e.karaoke ? 'Tu <b style="color:' + e.accent + '">leci</b> refren' : 'Tu leci refren';
+    else if (k === 'tBlur') { t = (e.blur ? layer('filter:blur(6px) brightness(.6)') : '') + '<span style="position:relative">Tło</span>'; css = 'background:' + e.bg; }
+    else if (k === 'lMod') { const m = { fire: ['#ff8a3d', '#120704', 'Kominek'], grave: ['#7ee8d6', '#05070d', 'Cmentarz'], custom: [e.accent, e.bg, 'Własny'] }[e.model] || [e.accent, e.bg, 'Oryginalny']; t = m[2]; css = 'color:' + m[0] + ';background:' + m[1]; }
+    else if (k === 'lnFont') { t = 'Tu leci refren'; css = 'font-family:' + (cu.lnFont === 'inherit' ? font : (FONTS[cu.lnFont] || FONTS.segoe)[1]); }
+    else t = layer('') + '<u style="position:absolute;display:grid;place-items:center;inset:' + (e.gFloat ? 5 : 0) + 'px;border-radius:' + (e.gFloat ? 10 : 0) + 'px;background:color-mix(in srgb,' + e.panel + ' ' + (e.glass ? 100 - e.gOp : 96) + '%,transparent);backdrop-filter:blur(' + (e.glass ? e.gBlur / 8 : 0) + 'px)">Panel</u>';
+    p.style.cssText = css; p.innerHTML = t;
+  });
+}
+if (cfg.autoAccent) { cfg.fc = { ...(cfg.fc || {}), accent: true }; cfg.autoAccent = false; }
+$('settings').querySelectorAll('#tab-look input, #tab-look select, #tab-cu [data-k]').forEach(i => {
+  const color = i.type === 'color', k = color ? keyOf(i) : i.id || i.dataset.k;
+  if (!color && !/^(fFont|fScale|lStyle|lScale|tKar|tBlur|tGlass|tGFloat|gBlur|gOp|lMod|lnFont)$/.test(k)) return;
+  const p = document.createElement('div'); p.className = 'pv'; p.dataset.for = k; i.before(p);
+  if (!color) return;
+  const b = document.createElement('button'); b.className = 'fcb'; b.textContent = 'Z okładki';
+  b.onclick = () => { setFc(k, !fromCover(k)); changed(); };
+  i.before(b); p.inp = i; p.btn = b;
+});
+$('tAll').onchange = e => { cfg.coverAll = e.target.checked; if (!cfg.coverAll) cfg.fc = {}; changed(); };
+$('settings').addEventListener('input', e => { if (e.target.type === 'color') setFc(keyOf(e.target), false); }, true);
+$('chips').addEventListener('click', () => { cfg.coverAll = false; cfg.fc = {}; }, true);
+pvReady = true; applyCfg();
 </script>
 </body>
 </html>
