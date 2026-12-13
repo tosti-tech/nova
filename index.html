@@ -529,15 +529,21 @@ body.m-custom.c-plOwn #play{background:var(--c-plBg);color:var(--c-plIc)}
 body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-btR)}body.m-custom.c-btBg #ctrl button:not(#play){background:color-mix(in srgb,var(--c-btBc) 12%,transparent)}
 @media(min-width:1001px){body.c-lvOn.lyr.lay-split #lvol{display:flex;left:3vw;right:auto;bottom:74px;width:min(40vw,62vh)}body.c-lvOn.lyr.lay-cine #lvol,body.c-lvOn.lyr.lay-min #lvol{display:flex}}
 @media(max-width:1000px){body.c-lvOn.lyr #lvol{display:flex}}
-  #coverTop{position:sticky;top:-8px;z-index:2;background:var(--panel);padding:8px 0}
+  #coverTop{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
   #coverTop label{display:flex;align-items:center;justify-content:space-between;gap:12px}#coverTop small{display:block;color:var(--dim)}
-  #ctPv{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;border:5px solid;border-width:0 0 0 14px}
-  #ctPv i{width:46px;height:46px;border-radius:8px;flex:none}#ctPv div{flex:1;min-width:0;display:flex;flex-direction:column}#ctPv em{height:4px;width:60%;border-radius:4px;margin-top:4px}
-  #ctPv u{text-decoration:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
-  .pv{position:relative;overflow:hidden;flex:none;width:112px;height:40px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.07);white-space:nowrap;font-size:.8rem}
-  .pv s,.pv u{text-decoration:none}
   .fcb{flex:none;font-size:.72rem;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.1)}.fcb.on{background:var(--accent);color:var(--on-accent)}
-  @media(max-width:520px){.pv{width:70px;font-size:.66rem}}
+  /* podgląd z boku: prawdziwy odtwarzacz obok okna ustawień */
+  #pvSample,#pvCap{display:none}
+  body.pv{--pvL:calc(min(460px,42vw) + 24px)}
+  body.pv #setBg{background:transparent}
+  body.pv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
+  body.pv #app{position:fixed!important;left:var(--pvL)!important;right:auto!important;top:0!important;bottom:0!important;width:260px!important;margin:0!important}
+  body.pv #lyrics{display:block!important;left:calc(var(--pvL) + 280px)!important;right:8px!important;top:0!important;bottom:0!important}
+  body.pv #lyrInner{display:none}
+  body.pv #pvSample{display:flex;flex-direction:column;justify-content:center;gap:.7em;height:100%}
+  body.pv #pvCap{display:block;position:fixed;z-index:9;top:10px;left:var(--pvL);padding:6px 14px;border-radius:99px;background:var(--panel);color:var(--ink);font-size:.85rem;pointer-events:none}
+  .pvHi{outline:2px dashed var(--accent)!important;outline-offset:5px}
+  @media(max-width:1000px){body.pv #settings{left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:94vw;height:52vh}body.pv #app{visibility:hidden}body.pv #lyrics{left:8px!important;bottom:54vh!important}body.pv #pvCap{left:12px}}
 </style>
 </head>
 <body>
@@ -640,13 +646,12 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
   <div id="setBody">
     <div id="coverTop">
       <label><span><b>Dopasuj wszystko do okładki</b><small id="ctNote"></small></span><input id="tAll" class="tg" type="checkbox"></label>
-      <div id="ctPv"><i></i><div><b>Przykładowy tytuł</b><span>Tu leci refren piosenki</span><em></em></div><u>▶</u></div>
     </div>
     <div class="tab" id="tab-gen">
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v13 kolory z okładki</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v14 podgląd z boku</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -2993,52 +2998,46 @@ function setFc(k, v) {
 }
 function paintPv() {
   if (!pvReady) return;
-  const e = eff(), cu = e.cu || {}, font = (FONTS[e.font] || FONTS.segoe)[1];
-  const art = coverHS ? 'url(&quot;' + coverHS.url + '&quot;)' : 'linear-gradient(135deg,#7b5cff,#f5b942)';
-  const lyric = 'font-weight:' + (e.lyrStyle === 'bold' ? 700 : 400) + ';font-style:' + (e.lyrStyle === 'italic' ? 'italic' : 'normal') + ';font-size:' + 13 * e.lyrScale / 100 + 'px';
-  const layer = css => '<s style="position:absolute;inset:-6px;background:' + art + ' center/cover;' + css + '"></s>';
+  const e = eff();
   $('tAll').checked = !!cfg.coverAll;
   $('ctNote').textContent = coverHS ? 'Kolory zmieniają się z każdą piosenką' : 'Włącz piosenkę, żeby zobaczyć kolory z okładki';
-  const c = $('ctPv'), [pic, txt, play] = c.children;
-  c.style.cssText = 'background:' + e.bg + ';border-color:' + e.panel + ';font-family:' + font;
-  pic.style.background = coverHS ? 'url("' + coverHS.url + '") center/cover' : 'linear-gradient(135deg,#7b5cff,#f5b942)';
-  txt.children[1].style.cssText = lyric + ';color:' + e.accent;
-  txt.children[2].style.background = e.accent;
-  play.style.cssText = 'background:' + e.accent + ';color:' + onC(e.accent);
-  $('settings').querySelectorAll('.pv').forEach(p => {
-    const k = p.dataset.for; let t = 'Przykładowy tekst', css = '';
-    if (p.inp) {
-      const v = (k === 'accent' || k === 'panel' || k === 'bg' ? e[k] : cu[k]) || p.inp.value;
-      p.inp.value = v; p.btn.classList.toggle('on', fromCover(k));
-      if (k === 'accent') { t = '▶ Graj'; css = 'background:' + v + ';color:' + onC(v); }
-      else if (/^(panel|bg|bgCol|bgCol2|ovCol|glC|plBg|barB)$/.test(k)) { t = 'Tekst'; css = 'background:' + v + ';color:' + onC(v); }
-      else { t = 'Aa Tekst'; css = 'color:' + v + ';background:' + (onC(v) === '#ffffff' ? '#ddd' : '#111'); }
-    }
-    else if (k === 'fFont') css = 'font-family:' + font;
-    else if (k === 'fScale') { t = 'Aa Tekst'; css = 'font-size:' + 14 * e.scale / 100 + 'px'; }
-    else if (k === 'lStyle' || k === 'lScale') { t = 'Tu leci refren'; css = lyric; }
-    else if (k === 'tKar') t = e.karaoke ? 'Tu <b style="color:' + e.accent + '">leci</b> refren' : 'Tu leci refren';
-    else if (k === 'tBlur') { t = (e.blur ? layer('filter:blur(6px) brightness(.6)') : '') + '<span style="position:relative">Tło</span>'; css = 'background:' + e.bg; }
-    else if (k === 'lMod') { const m = { fire: ['#ff8a3d', '#120704', 'Kominek'], grave: ['#7ee8d6', '#05070d', 'Cmentarz'], custom: [e.accent, e.bg, 'Własny'] }[e.model] || [e.accent, e.bg, 'Oryginalny']; t = m[2]; css = 'color:' + m[0] + ';background:' + m[1]; }
-    else if (k === 'lnFont') { t = 'Tu leci refren'; css = 'font-family:' + (cu.lnFont === 'inherit' ? font : (FONTS[cu.lnFont] || FONTS.segoe)[1]); }
-    else t = layer('') + '<u style="position:absolute;display:grid;place-items:center;inset:' + (e.gFloat ? 5 : 0) + 'px;border-radius:' + (e.gFloat ? 10 : 0) + 'px;background:color-mix(in srgb,' + e.panel + ' ' + (e.glass ? 100 - e.gOp : 96) + '%,transparent);backdrop-filter:blur(' + (e.glass ? e.gBlur / 8 : 0) + 'px)">Panel</u>';
-    p.style.cssText = css; p.innerHTML = t;
-  });
+  fcList.forEach(([i, b, k]) => { const v = k === 'accent' || k === 'panel' || k === 'bg' ? e[k] : e.cu && e.cu[k]; if (v) i.value = v; b.classList.toggle('on', fromCover(k)); });
 }
 if (cfg.autoAccent) { cfg.fc = { ...(cfg.fc || {}), accent: true }; cfg.autoAccent = false; }
-$('settings').querySelectorAll('#tab-look input, #tab-look select, #tab-cu [data-k]').forEach(i => {
-  const color = i.type === 'color', k = color ? keyOf(i) : i.id || i.dataset.k;
-  if (!color && !/^(fFont|fScale|lStyle|lScale|tKar|tBlur|tGlass|tGFloat|gBlur|gOp|lMod|lnFont)$/.test(k)) return;
-  const p = document.createElement('div'); p.className = 'pv'; p.dataset.for = k; i.before(p);
-  if (!color) return;
-  const b = document.createElement('button'); b.className = 'fcb'; b.textContent = 'Z okładki';
+const fcList = [];
+$('settings').querySelectorAll('#tab-look input[type=color], #tab-cu input[type=color]').forEach(i => {
+  const k = keyOf(i), b = document.createElement('button'); b.className = 'fcb'; b.textContent = 'Z okładki';
   b.onclick = () => { setFc(k, !fromCover(k)); changed(); };
-  i.before(b); p.inp = i; p.btn = b;
+  i.before(b); fcList.push([i, b, k]);
 });
 $('tAll').onchange = e => { cfg.coverAll = e.target.checked; if (!cfg.coverAll) cfg.fc = {}; changed(); };
 $('settings').addEventListener('input', e => { if (e.target.type === 'color') setFc(keyOf(e.target), false); }, true);
 $('chips').addEventListener('click', () => { cfg.coverAll = false; cfg.fc = {}; }, true);
 pvReady = true; applyCfg();
+
+/* ---------- podgląd z boku ---------- */
+$('lyrics').insertAdjacentHTML('beforeend', '<div id="pvSample"><div class="ln">Pierwsza linijka przykładowego tekstu</div><div class="ln cur"><span class="w act">Tu </span><span class="w act">leci </span><span class="w">refren </span><span class="w">piosenki</span></div><div class="ln">A tak wygląda następna linijka</div></div>');
+document.body.insertAdjacentHTML('beforeend', '<div id="pvCap" aria-live="polite"></div>');
+let pvOn = false, pvAdded = [], pvEl = null;
+function pvMark(el) { if (pvEl) pvEl.classList.remove('pvHi'); pvEl = el; if (el) el.classList.add('pvHi'); }
+function pvSync() {
+  const on = !$('settings').hidden && /^(look|fx|cu)$/.test(tab), b = document.body.classList;
+  if (on === pvOn) return;
+  pvOn = on;
+  if (on) { pvAdded = ['lyr', 'playing'].filter(c => !b.contains(c)); b.add('pv', ...pvAdded); $('pvCap').textContent = 'Podgląd: kliknij dowolne ustawienie'; }
+  else { b.remove('pv', ...pvAdded); pvMark(null); if (lyr.lines) place(true); }
+}
+function pvPick(ev) {
+  const row = ev.target.closest('.set-row'); if (!row) return;
+  const c = row.querySelector('input,select'), k = c ? c.dataset.k || c.id : '', label = row.querySelector('span').firstChild;
+  $('pvCap').textContent = 'Podgląd: ' + (label ? label.textContent.trim() : '');
+  pvMark(/^(cv|fxGlow|fxPulse|fxTilt)/.test(k) ? $('cover') : /^(ln|kar|kHi|kLo|lS|tKar|fFont|fScale)/.test(k) ? $('lyrics') : /^(bar|fxBar)/.test(k) ? $('fill').parentNode : /^(pl[A-Z]|bt)/.test(k) ? $('play') : null);
+}
+['tab-look', 'tab-fx', 'tab-cu'].forEach(id => ['pointerdown', 'focusin', 'input'].forEach(n => $(id).addEventListener(n, pvPick)));
+// zmiana w zakładce Własny od razu włącza własny wygląd (i cząsteczki), żeby było je widać
+$('tab-cu').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; cfg.model = 'custom'; if (/^pt/.test(k) && k !== 'ptOn') cfg.cu.ptOn = true; }, true);
+new MutationObserver(pvSync).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
+$('setTabs').addEventListener('click', pvSync);
 </script>
 </body>
 </html>
