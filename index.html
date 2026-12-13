@@ -376,6 +376,38 @@
     body.lyr.lay-vinyl #cover::after { content:""; position:absolute; inset:45%; border-radius:50%; background:var(--bg); box-shadow:0 0 0 4px rgba(0,0,0,.55); }
     body.lyr.lay-cine #lyrics { left:6vw; right:6vw; top:40px; bottom:190px; font-size:calc(clamp(1.9rem,4vw,3.6rem) * var(--lyr-size)); }
   }
+
+  /* ===== model: Kominek ===== */
+  #fireWall { display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 100%, rgba(120,40,8,.55), transparent 65%), repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 3px, transparent 3px 52px), repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 3px, transparent 3px 104px), linear-gradient(#1c0d07, #0b0402); opacity:.92; }
+  body.m-fire #fireWall { display:block; }
+  #fireCv { position:absolute; inset:0; width:100%; height:100%; }
+  #hearth { position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(78vw,980px); height:min(46vh,420px); border:24px solid #4b3429; border-bottom:0; border-radius:min(240px,32vw) min(240px,32vw) 0 0;
+    background:radial-gradient(ellipse at 50% 100%, #5a1c06, #140603 70%); box-shadow:inset 0 0 90px #000, 0 0 130px rgba(255,110,30,.4), inset 0 -30px 60px rgba(255,90,20,.35); animation:hearthPulse 3.2s ease-in-out infinite; }
+  #hearth::before, #hearth::after { content:""; position:absolute; bottom:6px; width:46%; height:34px; border-radius:20px; background:linear-gradient(#5b3a22,#2a160a); box-shadow:0 0 22px rgba(255,100,20,.7); }
+  #hearth::before { left:12%; transform:rotate(-5deg); } #hearth::after { right:12%; transform:rotate(4deg); }
+  body.m-fire { --bg:#120704; --ink:#ffe8cc; --dim:#cfa67c; --accent:#ff8a3d; --on-accent:#2a0d03; --panel:rgba(38,16,9,.92); }
+  body.m-fire #bg { filter:blur(40px) sepia(1) saturate(2.4) hue-rotate(-14deg) brightness(.3); }
+  body.m-fire #aurora { display:none; }
+  body.m-fire #panel, body.m-fire #tracks { background:linear-gradient(180deg, rgba(62,24,10,.94), rgba(26,10,6,.97)); border:1px solid rgba(255,140,60,.3); box-shadow:0 0 50px rgba(255,90,20,.25), inset 0 0 40px rgba(255,90,20,.08); }
+  body.m-fire #panel::after, body.m-fire #tracks::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; mix-blend-mode:screen; background:linear-gradient(to top, rgba(255,50,0,.95), rgba(255,160,30,.8) 28%, rgba(255,230,120,0) 75%); }
+  body.m-fire #panel.ign, body.m-fire #tracks.ign { filter:url(#flame); } body.m-fire .ign::after { animation:flameUp 1.7s ease-out; }
+  body.m-fire .row:hover { background:linear-gradient(90deg, rgba(255,110,30,.3), rgba(255,180,60,.06)); box-shadow:inset 3px 0 0 #ff8a3d, 0 0 20px rgba(255,100,20,.35); }
+  body.m-fire .row:hover b { text-shadow:0 0 10px #ff9a3c; }
+  body.m-fire #fill { background:linear-gradient(90deg,#b3200a,#ff7a1a,#ffd36b,#ff7a1a); background-size:220% 100%; animation:shimmer 2.2s linear infinite; }
+  body.m-fire #play { animation:emberPulse 2.4s ease-in-out infinite; }
+  body.m-fire #cover { animation:coverGlow 3s ease-in-out infinite; }
+  body.m-fire #title { text-shadow:0 0 14px rgba(255,120,30,.55); }
+  body.m-fire .ln { color:rgba(255,214,170,.34); transition:color 3.2s ease, text-shadow 3.2s ease, filter 3.2s ease, opacity 3.2s ease, transform .6s ease; }
+  body.m-fire .ln.cur { color:#fff1d6; text-shadow:0 0 6px #ffb347, 0 -3px 14px #ff7a1a, 0 -8px 28px #d6330a; animation:emerge 1s ease-out, lineFlick 2.2s ease-in-out 1s infinite; }
+  body.m-fire .ln.ash { color:#6d645c; filter:grayscale(.8) blur(.5px); opacity:.5; text-shadow:none; }
+  @keyframes emerge { from { opacity:0; transform:translateY(34px) scale(.95); filter:blur(8px) brightness(2.4); } to { opacity:1; transform:scale(1.05); filter:none; } }
+  @keyframes lineFlick { 0%,100% { text-shadow:0 0 6px #ffb347, 0 -3px 14px #ff7a1a, 0 -8px 28px #d6330a; } 50% { text-shadow:0 0 10px #ffd27a, 0 -6px 20px #ff8a2a, 0 -12px 38px #e63e0a; } }
+  @keyframes flameUp { 0% { opacity:1; transform:translateY(0) scaleY(1.15); } 100% { opacity:0; transform:translateY(-35%) scaleY(1); } }
+  @keyframes hearthPulse { 0%,100% { box-shadow:inset 0 0 90px #000, 0 0 110px rgba(255,110,30,.32), inset 0 -30px 60px rgba(255,90,20,.3); } 50% { box-shadow:inset 0 0 90px #000, 0 0 160px rgba(255,130,40,.5), inset 0 -30px 70px rgba(255,110,30,.5); } }
+  @keyframes shimmer { to { background-position:-220% 0; } }
+  @keyframes emberPulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,120,30,.55); } 50% { box-shadow:0 0 0 14px rgba(255,120,30,0); } }
+  @keyframes coverGlow { 0%,100% { box-shadow:0 18px 60px rgba(255,90,20,.35); } 50% { box-shadow:0 18px 100px rgba(255,150,40,.65); } }
   @keyframes spin { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { body.lyr.lay-vinyl #cover { animation:none !important; } }
 </style>
 </head>
@@ -480,7 +512,7 @@
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v4</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v6</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -502,6 +534,7 @@
       <div class="set-row"><span>Rozmiar tekstu <em id="fScaleV"></em></span><input id="fScale" type="range" min="85" max="130" step="5"></div>
       <div class="set-row"><span>Styl tekstu piosenek</span><select id="lStyle"><option value="normal">Zwykły</option><option value="bold">Pogrubiony</option><option value="italic">Kursywa</option></select></div>
       <div class="set-row"><span>Rozmiar tekstu piosenek <em id="lScaleV"></em></span><input id="lScale" type="range" min="70" max="160" step="5"></div>
+      <div class="set-row"><span>Model wyglądu<small>Oryginalny albo Kominek: ogień, żar, popiół i płonące panele</small></span><select id="lMod"><option value="orig">Oryginalny</option><option value="fire">Kominek</option></select></div>
       <div class="set-row"><span>Układ tekstu<small>Na komputerze: klasyczny, duża okładka z tekstem po prawej albo kino</small></span><select id="lLay"><option value="classic">Klasyczny</option><option value="split">Okładka + tekst</option><option value="cine">Kino</option><option value="vinyl">Winyl</option><option value="min">Minimalistyczny</option></select></div>
       <div class="set-row"><span>Akcent z okładki<small>Kolor przycisków dopasowuje się do okładki</small></span><input id="tAuto" class="tg" type="checkbox"></div>
       <button id="resetLook" class="danger">Przywróć domyślne</button>
@@ -1772,7 +1805,7 @@ const THEMES = [['Ciemny', '#d0d0d8', '#0e0e10'], ['AMOLED (czarny)', '#e8e8e8',
   ['Róż', '#ff7eb6', '#25121d'], ['Błękit', '#5cc8ff', '#0f1a26'], ['Czerwień', '#ff6b5e', '#221213']];
 const FX = [['fxBar', 'fxBar', 'fx-bar'], ['fxGlow', 'fxGlow', 'fx-glow'], ['fxPulse', 'fxPulse', 'fx-pulse'], ['fxTilt', 'fxTilt', 'fx-tilt'], ['fxAurora', 'fxAurora', 'fx-aurora'], ['fxEq', 'fxEq', 'fx-eq'], ['fxStars', 'fxStars', 'fx-stars'], ['fxSpot', 'fxSpot', 'fx-spot'], ['fxGrain', 'fxGrain', 'fx-grain'], ['fxVig', 'fxVig', 'fx-vig']];
 const MKEYS = Object.keys(DEF).filter(k => /^m[A-Z]/.test(k));
-let cfg = { ...DEF, lyrLayout: 'classic', autoAccent: false, weather: 'off' };
+let cfg = { ...DEF, lyrLayout: 'classic', autoAccent: false, weather: 'off', model: 'orig' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('cfg') || '{}')); } catch (e) {}
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function applyCfg() {
@@ -2088,7 +2121,7 @@ function extraCfg() {
   ['classic', 'split', 'cine', 'vinyl', 'min'].forEach(k => b.classList.toggle('lay-' + k, cfg.lyrLayout === k || (k === 'split' && cfg.lyrLayout === 'vinyl')));
   if (!extraReady) return;
   if (cfg.autoAccent && accAuto) setAccent(accAuto);
-  weatherSync();
+  weatherSync(); fireSync();
   if (lyr.lines) setTimeout(() => place(true), 60);
 }
 function nextUp(t) {
@@ -2108,7 +2141,7 @@ function setAccent(h) {
 }
 function coverAccent(url) {
   if (url === accUrl) return;
-  accUrl = url;
+  accUrl = url; if (extraReady && cfg.model === 'fire') frBurst();
   const im = new Image(); im.crossOrigin = 'anonymous';
   im.onload = () => {
     try {
@@ -2153,7 +2186,6 @@ $('lLay').value = cfg.lyrLayout; $('tAuto').checked = cfg.autoAccent; $('fxW').v
 $('lLay').onchange = e => { cfg.lyrLayout = e.target.value; changed(); };
 $('tAuto').onchange = e => { cfg.autoAccent = e.target.checked; changed(); };
 $('fxW').onchange = e => { cfg.weather = e.target.value; changed(); weatherSync(); say('Pogoda w tle: ' + e.target.selectedOptions[0].textContent); };
-extraReady = true; extraCfg();
 /* kopia zapasowa */
 const AUTHK = ['access', 'refresh', 'exp', 'verifier', 'scopes'];
 $('bkOut').onclick = () => {
@@ -2295,19 +2327,28 @@ function pickCover(pl) {
 let likedArtist = null;
 { const _go = go; go = function (title, uri, label, fn, push) {
     likedArtist = typeof uri === 'string' && uri.startsWith('spotify:artist:') ? { id: uri.split(':')[2], name: title } : null;
-    _go(title, uri, label, fn, push); $('likedBy').hidden = !likedArtist;
+    _go(title, uri, label, fn, push); $('likedBy').hidden = !likedArtist; ignite($('tracks'));
   }; }
+let likedCache = null, likedCacheT = 0; // cała biblioteka polubionych, pamiętana 5 min, więc kolejni wykonawcy są natychmiast
+async function allLiked(tok, prog) {
+  if (likedCache && Date.now() - likedCacheT < 300000) return likedCache;
+  const d0 = await api('/me/tracks?limit=50&offset=0'), total = d0.total || 0, all = (d0.items || []).slice(), offs = [];
+  for (let o = 50; o < total; o += 50) offs.push(o);
+  for (let i = 0; i < offs.length; i += 6) { // 6 stron naraz
+    if (tok !== viewTok) return null;
+    const rs = await Promise.all(offs.slice(i, i + 6).map(o => api('/me/tracks?limit=50&offset=' + o)));
+    rs.forEach(r => all.push(...(r.items || []))); prog(all.length, total);
+  }
+  likedCache = all; likedCacheT = Date.now(); return all;
+}
 $('likedBy').onclick = () => {
   const a = likedArtist; if (!a) return;
   go('Polubione: ' + a.name, '', '', async tok => {
-    const box = $('tracksList'), found = []; let off = 0;
+    const box = $('tracksList'); box.textContent = 'Wczytuję polubione…';
     try {
-      for (let i = 0; i < 80; i++) {
-        box.textContent = 'Przeszukuję polubione… ' + off + ' sprawdzonych, ' + found.length + ' znalezionych';
-        const d = await api('/me/tracks?limit=50&offset=' + off); if (tok !== viewTok) return;
-        (d.items || []).forEach(x => x.track && (x.track.artists || []).some(z => z.id === a.id) && found.push(x.track));
-        off += (d.items || []).length; if (!d.next || !(d.items || []).length) break;
-      }
+      const all = await allLiked(tok, (n, t) => { if (tok === viewTok) box.textContent = 'Wczytuję polubione… ' + n + ' / ' + t; });
+      if (!all || tok !== viewTok) return;
+      const found = all.map(x => x.track).filter(t => t && (t.artists || []).some(z => z.id === a.id));
       box.textContent = found.length ? '' : 'Nie masz polubionych utworów tego wykonawcy.';
       const uris = found.map(t => t.uri);
       found.forEach((t, i) => addRow(t.album && t.album.images, t.name, t.album ? t.album.name : '', () => playOn({ uris, offset: { position: i } }), box, t.uri, { add: true }));
@@ -2315,6 +2356,51 @@ $('likedBy').onclick = () => {
     } catch (e) { if (tok === viewTok) box.textContent = 'Nie udało się wczytać polubionych (' + String(e.message).slice(0, 60) + ').'; }
   });
 };
+
+/* ---------- model Kominek: żar, płomienie, popiół, płonące panele ---------- */
+const frWall = document.createElement('div'); frWall.id = 'fireWall'; frWall.innerHTML = '<div id="hearth"></div><canvas id="fireCv"></canvas>'; $('fxCanvas').after(frWall);
+document.body.insertAdjacentHTML('beforeend', '<svg id="flameSvg" width="0" height="0" style="position:absolute"><filter id="flame" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="1.7s" values=".012 .05;.02 .09;.004 .02" begin="indefinite" fill="freeze"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0"><animate attributeName="scale" values="36;22;0" dur="1.7s" begin="indefinite" fill="freeze"/></feDisplacementMap></filter></svg>');
+const frCv = $('fireCv'), frX = frCv.getContext('2d'); let frF = [], frE = [], frA = [], frRaf = 0;
+const rnd = (a, b) => a + Math.random() * (b - a);
+function fireSync() {
+  cancelAnimationFrame(frRaf); frRaf = 0; document.body.classList.toggle('m-fire', cfg.model === 'fire');
+  if (cfg.model !== 'fire') return;
+  frCv.width = innerWidth; frCv.height = innerHeight; frF = []; frE = []; frA = [];
+  const loop = t => {
+    const W = frCv.width, H = frCv.height, hw = Math.min(W * .78, 980) / 2, bx = W / 2, by = H - 30, fl = .75 + .25 * Math.sin(t / 130) * Math.sin(t / 370 + 1);
+    frX.globalCompositeOperation = 'source-over'; frX.clearRect(0, 0, W, H); frX.globalCompositeOperation = 'lighter';
+    const g = frX.createRadialGradient(bx, by, 10, bx, by, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(255,120,30,' + .24 * fl + ')'); g.addColorStop(1, 'rgba(255,60,0,0)'); frX.fillStyle = g; frX.fillRect(0, 0, W, H);
+    for (let i = 0; i < 7; i++) frF.push({ x: bx + rnd(-.4, .4) * hw, y: by, vy: rnd(2.4, 5.4), l: 0, m: rnd(46, 86), r: rnd(16, 40), p: rnd(0, 6) });
+    for (let i = frF.length - 1; i >= 0; i--) {
+      const f = frF[i]; f.l++; f.y -= f.vy; f.x += Math.sin(t / 220 + f.p) * .7 + (bx - f.x) * .006; const k = 1 - f.l / f.m;
+      if (k <= 0) { frF.splice(i, 1); continue; }
+      frX.fillStyle = 'hsla(' + (8 + 46 * (1 - k)) + ',100%,' + (38 + 28 * (1 - k)) + '%,' + (.16 * k + .02) + ')'; frX.beginPath(); frX.arc(f.x, f.y, f.r * (.35 + .65 * k), 0, 6.3); frX.fill();
+    }
+    if (Math.random() < .5) frE.push({ x: bx + rnd(-.3, .3) * hw, y: by - 40, vx: rnd(-.4, .4), vy: -rnd(.8, 2.6), l: 0, m: rnd(140, 300), s: rnd(1, 2.8), p: rnd(0, 6) });
+    for (let i = frE.length - 1; i >= 0; i--) {
+      const e = frE[i]; e.l++; e.x += e.vx + Math.sin(t / 300 + e.p) * .5; e.y += e.vy; e.vy *= .995; const k = 1 - e.l / e.m;
+      if (k <= 0 || e.y < -10) { frE.splice(i, 1); continue; }
+      frX.fillStyle = 'rgba(255,' + Math.round(120 + 100 * k) + ',50,' + (.85 * k * (.6 + .4 * Math.sin(t / 60 + e.p))) + ')'; frX.beginPath(); frX.arc(e.x, e.y, e.s, 0, 6.3); frX.fill();
+    }
+    frX.globalCompositeOperation = 'source-over';
+    if (document.body.classList.contains('lyr') && Math.random() < .3) frA.push({ x: rnd(0, W), y: -6, vy: rnd(.3, 1), p: rnd(0, 6), s: rnd(1, 2.6) });
+    for (let i = frA.length - 1; i >= 0; i--) { const a = frA[i]; a.y += a.vy; a.x += Math.sin(t / 900 + a.p) * .5; if (a.y > H) { frA.splice(i, 1); continue; } frX.fillStyle = 'rgba(150,140,130,.45)'; frX.fillRect(a.x, a.y, a.s, a.s * .7); }
+    frRaf = requestAnimationFrame(loop);
+  };
+  frRaf = requestAnimationFrame(loop);
+}
+function frBurst() { const W = frCv.width, H = frCv.height, hw = Math.min(W * .78, 980) / 2; for (let i = 0; i < 70; i++) frE.push({ x: W / 2 + rnd(-.4, .4) * hw, y: H - 70, vx: rnd(-2.5, 2.5), vy: -rnd(2, 7), l: 0, m: rnd(60, 150), s: rnd(1.4, 3.4), p: rnd(0, 6) }); }
+function ignite(el) {
+  if (!extraReady || cfg.model !== 'fire' || !el) return;
+  el.classList.remove('ign'); void el.offsetWidth; el.classList.add('ign');
+  document.querySelectorAll('#flameSvg animate').forEach(a => { try { a.beginElement(); } catch (e) {} });
+  clearTimeout(el._ig); el._ig = setTimeout(() => el.classList.remove('ign'), 1800);
+}
+['panel', 'tracks'].forEach(id => { const el = $(id); let was = el.classList.contains('open'); new MutationObserver(() => { const now = el.classList.contains('open'); if (now && !was) ignite(el); was = now; }).observe(el, { attributes: true, attributeFilter: ['class'] }); });
+{ const li = $('lyrInner'); new MutationObserver(() => { const ls = [...li.querySelectorAll('.ln')], c = ls.findIndex(x => x.classList.contains('cur')); ls.forEach((x, i) => x.classList.toggle('ash', c > 0 && i < c)); }).observe(li, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); }
+$('lMod').value = cfg.model; $('lMod').onchange = e => { cfg.model = e.target.value; changed(); fireSync(); say('Model: ' + e.target.selectedOptions[0].textContent); };
+addEventListener('resize', () => { if (cfg.model === 'fire') { frCv.width = innerWidth; frCv.height = innerHeight; } });
+extraReady = true; extraCfg();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
