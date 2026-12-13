@@ -472,7 +472,7 @@ body.m-custom.c-cvHide #cover{display:none}body.m-custom.c-cvSpin.playing #cover
 body.m-custom.c-corner #menuBtn,body.m-custom.c-corner #lyrBtn,body.m-custom.c-corner #userBtn{opacity:0;transition:opacity .3s}
 body.m-custom.c-corner #menuBtn:hover,body.m-custom.c-corner #lyrBtn:hover,body.m-custom.c-corner #userBtn:hover{opacity:1}
 body.m-custom.c-hideNext #nextUp{display:none!important}
-body.m-custom #lyrics{font-family:var(--c-lnFont);font-weight:var(--c-lnW);line-height:var(--c-lnLH);letter-spacing:var(--c-lnLS);text-transform:var(--c-lnCase);mask-image:linear-gradient(transparent,#000 var(--c-lnFade),#000 calc(100% - var(--c-lnFade)),transparent)}
+body.m-custom #lyrics{font-family:var(--c-lnFont);font-weight:var(--c-lnW);line-height:var(--c-lnLH);letter-spacing:var(--c-lnLS);text-transform:var(--c-lnCase)}
 body.m-custom.c-lnAl-left #lyrics{text-align:left!important}body.m-custom.c-lnAl-center #lyrics{text-align:center!important}body.m-custom.c-lnAl-right #lyrics{text-align:right!important}
 body.m-custom.c-lnAl-left .ln{transform-origin:left center!important}body.m-custom.c-lnAl-right .ln{transform-origin:right center!important}body.m-custom.c-lnAl-center .ln{transform-origin:center!important}
 body.m-custom #lyrInner{transition-duration:var(--c-lnScr)}
@@ -514,6 +514,19 @@ body.m-custom.c-lnBl-all .ln:nth-child(3n){animation-delay:calc(var(--c-blMs) * 
 #lvol input{flex:1;min-width:0;accent-color:var(--accent);height:16px;margin:0;cursor:pointer}#lvM{width:24px;height:24px;flex:none;color:inherit}#lvM:hover{color:var(--ink)}
 #lvM svg{width:22px;height:22px;fill:currentColor;overflow:visible}#lvM .w,#lvM .x{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:0;transform-origin:12px 12px;transform:scale(.6);transition:opacity .25s,transform .3s}
 #lvM.l1 .w1,#lvM.l2 .w2,#lvM.l0 .x{opacity:1;transform:none}
+body.m-custom.c-fade #lyrics{mask-image:linear-gradient(transparent,#000 var(--c-lnFade),#000 calc(100% - var(--c-lnFade)),transparent)}
+body.m-custom #lyrics{-webkit-text-stroke:var(--c-stW) var(--c-stC);paint-order:stroke fill}
+body.m-custom.c-gradT .ln{color:transparent!important;background-image:linear-gradient(var(--c-gradAng),var(--c-gradA),var(--c-gradB));-webkit-background-clip:text;background-clip:text}
+body.m-custom.c-glass-cur .ln,body.m-custom.c-glass-all .ln{position:relative;isolation:isolate}
+body.m-custom.c-glass-cur .ln.cur::before,body.m-custom.c-glass-all .ln::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--c-glC) var(--c-glO),transparent);backdrop-filter:blur(var(--c-glB));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+body.m-custom.c-lnDist .ln:not(.cur){filter:blur(min(var(--c-dMax),calc(var(--d,0) * var(--c-dist))));opacity:max(5%,calc(var(--c-lnDim) - var(--d,0) * var(--c-dFade)))}
+.tcH{opacity:0}body .ln:not(.cur) .tcH{opacity:1}
+body.m-custom.c-drag #cover,body.m-custom.c-drag #lyrics{cursor:move!important;outline:2px dashed var(--accent);outline-offset:4px;touch-action:none}body.m-custom.c-drag #lyrics .ln{pointer-events:none}
+body.m-custom #bar{height:var(--c-barH)!important;border-radius:var(--c-barR)}body.m-custom:not(.c-barBall) #fill::before{display:none}
+body.m-custom.c-barOwn #fill{background:var(--c-barC)}body.m-custom.c-barOwn #bar{background:color-mix(in srgb,var(--c-barB) var(--c-barBo),transparent)}
+body.m-custom #play{width:var(--c-plSz);height:var(--c-plSz);border-radius:var(--c-plR)}body.m-custom #play svg{width:calc(var(--c-plSz)*.47);height:calc(var(--c-plSz)*.47)}
+body.m-custom.c-plOwn #play{background:var(--c-plBg);color:var(--c-plIc)}
+body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-btR)}body.m-custom.c-btBg #ctrl button:not(#play){background:color-mix(in srgb,var(--c-btBc) 12%,transparent)}
 @media(min-width:1001px){body.c-lvOn.lyr.lay-split #lvol{display:flex;left:3vw;right:auto;bottom:74px;width:min(40vw,62vh)}body.c-lvOn.lyr.lay-cine #lvol,body.c-lvOn.lyr.lay-min #lvol{display:flex}}
 @media(max-width:1000px){body.c-lvOn.lyr #lvol{display:flex}}
 </style>
@@ -1982,7 +1995,7 @@ function glassPreview() { // pokaż panele obok okna ustawień, żeby było wida
 }
 ['tGlass', 'tGFloat', 'gBlur', 'gOp'].forEach(id => { $(id).addEventListener('input', glassPreview); $(id).addEventListener('change', glassPreview); });
 $('tQueue').onchange = e => { cfg.queue = e.target.checked; changed(); };
-$('resetLook').onclick = () => { const keep = {}; FX.forEach(([id, k]) => { keep[k] = cfg[k]; }); MKEYS.forEach(k => { keep[k] = cfg[k]; }); keep.cu = cfg.cu; cfg = { ...DEF, ...keep }; syncLook(); changed(); };
+$('resetLook').onclick = () => { const keep = {}; FX.forEach(([id, k]) => { keep[k] = cfg[k]; }); MKEYS.forEach(k => { keep[k] = cfg[k]; }); keep.cu = cfg.cu; keep.cuSch = cfg.cuSch; keep.cuPl = cfg.cuPl; cfg = { ...DEF, ...keep }; syncLook(); changed(); };
 document.querySelectorAll('#tab-mini .seg').forEach(g => g.querySelectorAll('button').forEach(b => { b.onclick = () => { cfg[g.dataset.k] = b.dataset.v; syncLook(); changed(); }; }));
 document.querySelectorAll('#tab-mini [data-mk]').forEach(i => { i.onchange = () => { cfg[i.dataset.mk] = i.checked; changed(); }; });
 $('mTextR').oninput = e => { cfg.mText = +e.target.value; $('mTextV').textContent = cfg.mText + '%'; changed(); };
@@ -2697,6 +2710,11 @@ var cuS = [
  ['lnAms','r','Czas animacji',0.6,[0.1,3,0.1,'s']],['lnTr','r','Płynność zmiany linijki',0.5,[0,3,0.1,'s']],['lnScr','r','Prędkość przewijania',0.8,[0.1,3,0.1,'s']],['lnFade','r','Zanikanie góry i dołu',0,[0,40,1,'%']],
  ['lnBl','s','Mruganie jak lampki','none',[['none','Brak'],['end','Linijka mruga, gdy się kończy'],['cur','Aktualna linijka mruga cały czas'],['all','Wszystkie linijki jak girlanda']]],
  ['blMs','r','Tempo mrugania (dłużej = wolniej)',1.2,[0.3,4,0.1,'s']],
+ ['stW','r','Obrys liter',0,[0,6,0.5,'px']],['stC','c','Kolor obrysu','#000000'],
+ ['gradT','t','Gradient na tekście',false],['gradA','c','Gradient: kolor od','#ff7eb6'],['gradB','c','Gradient: kolor do','#5cc8ff'],['gradAng','r','Kąt gradientu tekstu',90,[0,360,5,'deg']],
+ ['glass','s','Szklane tło za linijką','none',[['none','Brak'],['cur','Tylko aktualna'],['all','Wszystkie linijki']]],['glC','c','Kolor szkła','#ffffff'],['glO','r','Krycie szkła',12,[0,60,1,'%']],['glB','r','Rozmycie szkła',14,[0,40,1,'px']],
+ ['lnTw','t','Pisanie litera po literze',false],['twMs','r','Czas pisania linijki',0.8,[0.2,4,0.1,'s']],
+ ['lnDist','t','Rozmycie rosnące z odległością od aktualnej',false],['dist','r','Rozmycie na każdą linijkę',1.5,[0.2,6,0.1,'px']],['dMax','r','Maksymalne rozmycie',8,[1,20,1,'px']],['dFade','r','Wyblaknięcie na każdą linijkę',0,[0,30,1,'%']],
  ['Karaoke'],
  ['karSt','s','Styl podświetlania słów','fill',[['fill','Wypełnianie'],['pill','Kapsułka'],['glow','Świecące słowo'],['under','Podkreślenie'],['pop','Powiększenie'],['color','Zmiana koloru'],['none','Bez podświetlania']]],
  ['kHi','c','Kolor śpiewanego słowa','#ffd98a'],['kLo','c','Kolor reszty linijki','#c8c8c8'],['kPop','r','Siła powiększenia',115,[100,160,1,'%']],['kGl','r','Poświata słowa',8,[0,30,1,'px']],
@@ -2704,7 +2722,12 @@ var cuS = [
  ['cvHide','t','Ukryj okładkę',false],['cvRad','r','Zaokrąglenie',6,[0,50,1,'%']],['cvSize','r','Rozmiar',100,[40,140,1,'%']],['cvRot','r','Pochylenie',0,[-30,30,1,'deg']],['cvOp','r','Widoczność',100,[10,100,1,'%']],
  ['cvBw','r','Ramka',0,[0,16,1,'px']],['cvBc','c','Kolor ramki','#ffffff'],['cvSh','r','Cień',60,[0,160,2,'px']],['cvSc','c','Kolor cienia','#000000'],['cvSpin','t','Kręć okładką jak winyl',false],
  ['Interfejs'],
- ['appSc','r','Rozmiar odtwarzacza',100,[60,150,1,'%']],['lvOn','t','Głośność w widoku z tekstem',true],['corner','t','Chowaj przyciski w rogu',false],['hideNext','t','Ukryj „Następnie”',false],
+ ['appSc','r','Rozmiar odtwarzacza',100,[60,150,1,'%']],['lvOn','t','Głośność w widoku z tekstem',true],['corner','t','Chowaj przyciski w rogu',false],['hideNext','t','Ukryj „Następnie”',false],['drag','t','Tryb przeciągania: złap okładkę lub tekst myszką',false],
+ ['Pasek postępu'],
+ ['barH','r','Grubość',6,[2,24,1,'px']],['barR','r','Zaokrąglenie',3,[0,12,1,'px']],['barBall','t','Kulka na końcu paska',true],['barOwn','t','Własne kolory paska',false],['barC','c','Kolor wypełnienia','#f5b942'],['barB','c','Kolor tła paska','#ffffff'],['barBo','r','Widoczność tła paska',18,[0,100,1,'%']],
+ ['Przyciski'],
+ ['plSz','r','Rozmiar przycisku play',64,[36,120,1,'px']],['plR','r','Kształt play (okrągły ↔ kwadrat)',50,[0,50,1,'%']],['plOwn','t','Własne kolory play',false],['plBg','c','Kolor play','#f5b942'],['plIc','c','Kolor ikony play','#1b1423'],
+ ['btSc','r','Rozmiar pozostałych przycisków',100,[60,160,1,'%']],['btR','r','Kształt pozostałych (okrągłe ↔ kwadrat)',50,[0,50,1,'%']],['btBg','t','Tło pod przyciskami',false],['btBc','c','Kolor tła przycisków','#ffffff'],
  ['Cząsteczki'],
  ['ptOn','t','Włącz cząsteczki',false],
  ['ptT','s','Rodzaj','up',[['up','Unoszące się (iskry, bańki)'],['down','Spadające (śnieg)'],['float','Dryfujące (świetliki, kurz)'],['twinkle','Migoczące gwiazdy']]],
@@ -2739,7 +2762,7 @@ function cuApply() {
   });
   const cm = c.curM === 'img' && !cuIM.cur ? 'sys' : c.curM;
   b.classList.add('c-curM-' + cm); ['bgMode', 'bgFit', 'lnAl', 'lnAnim', 'karSt', 'ptT', 'curM', 'lnFont', 'lnCase'].forEach(k => { b.classList.remove('c-' + k + '-' + c[k]); });
-  ['bgMode', 'bgFit', 'lnAl', 'lnAnim', 'karSt', 'ptT', 'lnFont', 'lnCase', 'lnBl'].forEach(k => b.classList.add('c-' + k + '-' + c[k]));
+  ['bgMode', 'bgFit', 'lnAl', 'lnAnim', 'karSt', 'ptT', 'lnFont', 'lnCase', 'lnBl', 'glass'].forEach(k => b.classList.add('c-' + k + '-' + c[k]));
   b.classList.add('c-curM-' + cm);
   r.setProperty('--c-lnFont', c.lnFont === 'inherit' ? 'inherit' : (FONTS[c.lnFont] || FONTS.segoe)[1]);
   const g = $('cuBg'), m = c.bgMode;
@@ -2749,6 +2772,7 @@ function cuApply() {
   if (cfg.model !== 'custom' || !c.bgPar) { g.style.translate = ''; $('bg').style.translate = ''; }
   const e = $('cuCur'); e.className = 'm-' + cm; e.style.backgroundImage = cm === 'img' ? 'url("' + cuIM.cur + '")' : ''; e.textContent = cm === 'emoji' ? (c.curE || '✨') : '';
   if ($('cuOn')) cuSync();
+  cuPos();
   if (!cuRaf) cuRaf = requestAnimationFrame(cuTick);
 }
 function cuTick(t) {
@@ -2851,7 +2875,73 @@ new MutationObserver(ms => { // linijka kończy się = traci klasę „cur”
   if (cfg.model !== 'custom' || cfg.cu.lnBl !== 'end') return;
   ms.forEach(m => { const t = m.target; if (m.oldValue && /(^| )cur( |$)/.test(m.oldValue) && !t.classList.contains('cur')) { t.classList.remove('cuOut'); void t.offsetWidth; t.classList.add('cuOut'); setTimeout(() => t.classList.remove('cuOut'), cfg.cu.blMs * 1000 + 100); } });
 }).observe($('lyrInner'), { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
-cuBuild(); cuPre(); cuReady = true; cuApply();
+Object.assign(cuD, { cvX: 0, cvY: 0, lyX: 0, lyY: 0 }); cfg.cu = Object.assign({}, cuD, cfg.cu);
+cfg.cuSch = Object.assign({ on: false, from: 7, to: 19, day: '', night: '' }, cfg.cuSch || {}); cfg.cuPl = cfg.cuPl || {};
+function cuPos() {
+  const c = cfg.cu, on = cfg.model === 'custom';
+  $('cover').style.translate = on ? c.cvX + 'px ' + c.cvY + 'px' : ''; $('lyrics').style.translate = on ? c.lyX + 'px ' + c.lyY + 'px' : '';
+  document.body.classList.toggle('c-fade', c.lnFade > 0);
+  if (!c.lnTw) document.querySelectorAll('.tcH').forEach(e => e.classList.remove('tcH'));
+}
+[['cover', 'cv'], ['lyrics', 'ly']].forEach(([id, p]) => {
+  const e = $(id);
+  e.addEventListener('pointerdown', ev => {
+    if (!document.body.classList.contains('c-drag') || cfg.model !== 'custom') return;
+    ev.preventDefault(); e.setPointerCapture(ev.pointerId);
+    const sx = ev.clientX - cfg.cu[p + 'X'], sy = ev.clientY - cfg.cu[p + 'Y'];
+    const mv = m => { cfg.cu[p + 'X'] = Math.round(m.clientX - sx); cfg.cu[p + 'Y'] = Math.round(m.clientY - sy); cuPos(); };
+    const up = () => { e.removeEventListener('pointermove', mv); e.removeEventListener('pointerup', up); changed(); };
+    e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up);
+  });
+});
+function cuType(el) { // pisanie litera po literze
+  const hasW = el.querySelector('.w');
+  if (!el.querySelector('.tc')) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode);
+    a.filter(n => !hasW || n.parentNode.classList.contains('w')).forEach(n => { const f = document.createDocumentFragment(); [...n.nodeValue].forEach(ch => { const s = document.createElement('span'); s.className = 'tc'; s.textContent = ch; f.append(s); }); n.replaceWith(f); });
+  }
+  const L = el.querySelectorAll('.tc'), N = L.length, ms = cfg.cu.twMs * 1000, t0 = performance.now();
+  L.forEach(s => s.classList.add('tcH'));
+  (function st(t) { const k = Math.min(N, Math.floor((t - t0) / ms * N) + 1); for (let i = 0; i < k; i++) L[i].classList.remove('tcH'); if (k < N && el.classList.contains('cur')) requestAnimationFrame(st); else L.forEach(s => s.classList.remove('tcH')); })(t0);
+}
+new MutationObserver(ms => { // nowa aktualna linijka: odległości (rozmycie) i pisanie
+  if (cfg.model !== 'custom') return; const c = cfg.cu;
+  ms.forEach(m => {
+    const t = m.target; if (!t.classList || !t.classList.contains('cur') || (m.oldValue && /(^| )cur( |$)/.test(m.oldValue))) return;
+    if (c.lnDist) { const L = [...document.querySelectorAll('#lyrInner .ln')], i = L.indexOf(t); L.forEach((e, j) => e.style.setProperty('--d', Math.abs(j - i))); }
+    if (c.lnTw) cuType(t);
+  });
+}).observe($('lyrInner'), { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+var cuLastP = '', cuCtx = null;
+function cuLoadP(n) { const P = cuPresets(); if (!P[n]) return; cfg.cu = { ...cuD, ...P[n] }; cfg.model = 'custom'; changed(); fireSync(); graveSync(); }
+function cuSched() { const s = cfg.cuSch; if (!s.on) return; const h = new Date().getHours(), day = s.from < s.to ? h >= s.from && h < s.to : h >= s.from || h < s.to, n = day ? s.day : s.night; if (n && n !== cuLastP) { cuLastP = n; cuLoadP(n); } }
+setInterval(cuSched, 30000);
+setInterval(() => { if (typeof ctxUri === 'undefined' || ctxUri === cuCtx) return; cuCtx = ctxUri; const n = cfg.cuPl[ctxUri]; if (n) { cuLastP = n; cuLoadP(n); } }, 1500);
+function cuOpts() {
+  const P = Object.keys(cuPresets());
+  ['cuSd', 'cuSn', 'cuPp'].forEach(id => { const e = $(id); if (!e) return; const v = e.value; e.textContent = ''; e.append(new Option('— brak —', '')); P.forEach(n => e.append(new Option(n, n))); e.value = id === 'cuSd' ? cfg.cuSch.day : id === 'cuSn' ? cfg.cuSch.night : v; });
+  const L = $('cuPm'); if (!L) return; L.textContent = '';
+  Object.entries(cfg.cuPl).forEach(([u, n]) => { const d = document.createElement('div'); d.className = 'set-row'; d.innerHTML = '<span></span>'; d.firstChild.textContent = 'Playlista …' + u.slice(-6) + ' → ' + n; const b = document.createElement('button'); b.className = 'danger'; b.textContent = '×'; b.onclick = () => { delete cfg.cuPl[u]; changed(); cuOpts(); }; d.append(b); L.append(d); });
+}
+var cuPre0 = cuPre; cuPre = function () { cuPre0(); cuOpts(); };
+function cuBuild2() {
+  const s = document.createElement('div'), nm = 'width:60px;padding:6px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:inherit;text-align:center';
+  s.innerHTML = '<h3 class="sh">Automatyczne wyglądy</h3>'
+    + '<div class="set-row"><span>Zmiana o porze dnia<small>Sam wczytuje wybrane presety, gdy zaczyna się dzień albo noc</small></span><input id="cuSo" class="tg" type="checkbox"></div>'
+    + '<div class="set-row"><span>Dzień zaczyna się o godzinie</span><input id="cuSf" type="number" min="0" max="23" style="' + nm + '"></div>'
+    + '<div class="set-row"><span>Noc zaczyna się o godzinie</span><input id="cuSt" type="number" min="0" max="23" style="' + nm + '"></div>'
+    + '<div class="set-row"><span>Preset na dzień</span><select id="cuSd"></select></div><div class="set-row"><span>Preset na noc</span><select id="cuSn"></select></div>'
+    + '<div class="set-row"><span>Wygląd dla playlisty<small>Włącz playlistę lub album, wybierz preset i przypisz</small></span><span><select id="cuPp"></select> <button id="cuPa" class="danger">Przypisz</button></span></div><div id="cuPm"></div>'
+    + '<div class="set-row"><span>Pozycje okładki i tekstu<small>Po przeciąganiu możesz je tu wyzerować</small></span><button id="cuPz" class="danger">Wyzeruj</button></div>';
+  $('cuPl').after(s); const S = () => cfg.cuSch, sv = () => { changed(); cuSched(); };
+  $('cuSo').checked = S().on; $('cuSf').value = S().from; $('cuSt').value = S().to;
+  $('cuSo').onchange = e => { S().on = e.target.checked; cuLastP = ''; sv(); };
+  $('cuSf').onchange = e => { S().from = +e.target.value; sv(); }; $('cuSt').onchange = e => { S().to = +e.target.value; sv(); };
+  $('cuSd').onchange = e => { S().day = e.target.value; cuLastP = ''; sv(); }; $('cuSn').onchange = e => { S().night = e.target.value; cuLastP = ''; sv(); };
+  $('cuPa').onclick = () => { const n = $('cuPp').value; if (!n) return say('Wybierz preset'); if (!ctxUri) return say('Najpierw włącz playlistę lub album'); cfg.cuPl[ctxUri] = n; changed(); cuOpts(); say('Przypisano'); };
+  $('cuPz').onclick = () => { Object.assign(cfg.cu, { cvX: 0, cvY: 0, lyX: 0, lyY: 0 }); changed(); };
+}
+cuBuild(); cuBuild2(); cuPre(); cuReady = true; cuApply();
 Promise.all([cuIGet('bg'), cuIGet('cur')]).then(([a, b]) => { cuIM.bg = a; cuIM.cur = b; cuApply(); });
 </script>
 </body>
