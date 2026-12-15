@@ -544,6 +544,16 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
   body.pv #pvCap{display:block;position:fixed;z-index:9;top:10px;left:var(--pvL);padding:6px 14px;border-radius:99px;background:var(--panel);color:var(--ink);font-size:.85rem;pointer-events:none}
   .pvHi{outline:2px dashed var(--accent)!important;outline-offset:5px}
   @media(max-width:1000px){body.pv #settings{left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:94vw;height:52vh}body.pv #app{visibility:hidden}body.pv #lyrics{left:8px!important;bottom:54vh!important}body.pv #pvCap{left:12px}}
+
+/* ===== mini ekran podglądu (zakładka Własny) ===== */
+#cuPv{position:fixed;z-index:9;display:none;flex-direction:column;gap:8px;left:calc(min(460px,42vw) + 36px);right:16px;top:50%;transform:translateY(-50%);max-width:960px;pointer-events:none}
+body.cuPv #cuPv{display:flex}body.cuPv #setBg{background:rgba(0,0,0,.4)}
+body.cuPv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
+#cuPvH{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);font-size:.85rem;pointer-events:auto}
+#cuPvH select{font:inherit;color:inherit;background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:5px 8px}#cuPvH option{color:#000}
+#cuPvS{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
+#cuPvF{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+@media(max-width:900px){body.cuPv #settings{left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:94vw;height:52vh}#cuPv{left:50%;right:auto;top:8px;transform:translateX(-50%);width:min(94vw,calc(38vh * 16 / 9))}}
 </style>
 </head>
 <body>
@@ -651,7 +661,7 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v14 podgląd z boku</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v15 mini ekran podglądu</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -2942,8 +2952,8 @@ function cuPos() {
 function cuType(el) { // pisanie litera po literze
   const hasW = el.querySelector('.w');
   if (!el.querySelector('.tc')) {
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode);
-    a.filter(n => !hasW || n.parentNode.classList.contains('w')).forEach(n => { const f = document.createDocumentFragment(); [...n.nodeValue].forEach(ch => { const s = document.createElement('span'); s.className = 'tc'; s.textContent = ch; f.append(s); }); n.replaceWith(f); });
+    const w = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode);
+    a.filter(n => !hasW || n.parentNode.classList.contains('w')).forEach(n => { const f = el.ownerDocument.createDocumentFragment(); [...n.nodeValue].forEach(ch => { const s = el.ownerDocument.createElement('span'); s.className = 'tc'; s.textContent = ch; f.append(s); }); n.replaceWith(f); });
   }
   const L = el.querySelectorAll('.tc'), N = L.length, ms = cfg.cu.twMs * 1000, t0 = performance.now();
   L.forEach(s => s.classList.add('tcH'));
@@ -3021,7 +3031,7 @@ document.body.insertAdjacentHTML('beforeend', '<div id="pvCap" aria-live="polite
 let pvOn = false, pvAdded = [], pvEl = null;
 function pvMark(el) { if (pvEl) pvEl.classList.remove('pvHi'); pvEl = el; if (el) el.classList.add('pvHi'); }
 function pvSync() {
-  const on = !$('settings').hidden && /^(look|fx|cu)$/.test(tab), b = document.body.classList;
+  const on = !$('settings').hidden && /^(look|fx)$/.test(tab), b = document.body.classList;
   if (on === pvOn) return;
   pvOn = on;
   if (on) { pvAdded = ['lyr', 'playing'].filter(c => !b.contains(c)); b.add('pv', ...pvAdded); $('pvCap').textContent = 'Podgląd: kliknij dowolne ustawienie'; }
@@ -3033,11 +3043,78 @@ function pvPick(ev) {
   $('pvCap').textContent = 'Podgląd: ' + (label ? label.textContent.trim() : '');
   pvMark(/^(cv|fxGlow|fxPulse|fxTilt)/.test(k) ? $('cover') : /^(ln|kar|kHi|kLo|lS|tKar|fFont|fScale)/.test(k) ? $('lyrics') : /^(bar|fxBar)/.test(k) ? $('fill').parentNode : /^(pl[A-Z]|bt)/.test(k) ? $('play') : null);
 }
-['tab-look', 'tab-fx', 'tab-cu'].forEach(id => ['pointerdown', 'focusin', 'input'].forEach(n => $(id).addEventListener(n, pvPick)));
+['tab-look', 'tab-fx'].forEach(id => ['pointerdown', 'focusin', 'input'].forEach(n => $(id).addEventListener(n, pvPick)));
 // zmiana w zakładce Własny od razu włącza własny wygląd (i cząsteczki), żeby było je widać
 $('tab-cu').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; cfg.model = 'custom'; if (/^pt/.test(k) && k !== 'ptOn') cfg.cu.ptOn = true; }, true);
 new MutationObserver(pvSync).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
 $('setTabs').addEventListener('click', pvSync);
+
+/* ===== MINI EKRAN PODGLĄDU: demo z lecącym tekstem, karaoke i okładką ===== */
+var cuPvOn = false, cuPvLay = 'split', cuPvIdx = -1, cuPvT0 = 0, cuPvTm = 0, cuPvKey = '';
+const cuPvLines = ['Światła miasta migoczą w oddali', 'Idziemy przed siebie bez celu', 'Każdy krok to nowa historia', 'Noc jest jeszcze młoda', 'Zatrzymaj tę chwilę, zostań ze mną', 'Muzyka gra, a czas płynie wolniej', 'Śpiewamy razem do rana', 'Wszystko się zmienia, my zostajemy', 'Jeszcze jeden refren, jeszcze raz', 'Gdy wstanie słońce, pamiętaj tę noc'];
+document.body.insertAdjacentHTML('beforeend', '<div id="cuPv"><div id="cuPvH"><span>Podgląd na żywo</span><select id="cuPvL" aria-label="Układ podglądu"><option value="split">Okładka + tekst</option><option value="cine">Kino</option><option value="min">Minimalny</option></select></div><div id="cuPvS"></div></div>');
+function cuPvBuild() {
+  const f = document.createElement('iframe'); f.id = 'cuPvF'; f.setAttribute('scrolling', 'no'); f.tabIndex = -1;
+  const a = $('app').cloneNode(true); a.hidden = false;
+  ['queueBox', 'volrow', 'msg'].forEach(i => { const e = a.querySelector('#' + i); if (e) e.remove(); });
+  a.querySelector('#title').textContent = 'Przykładowy utwór'; a.querySelector('#artist').textContent = 'Wykonawca'; a.querySelector('#pos').textContent = '1:12'; a.querySelector('#dur').textContent = '3:08';
+  const links = [...document.querySelectorAll('head link')].map(l => l.outerHTML).join(''), css = [...document.querySelectorAll('head style')].map(s => s.textContent).join('\n');
+  f.srcdoc = '<!doctype html><html lang="pl"><head><meta charset="utf-8">' + links + '<style>' + css + '</style><style>html,body{width:1280px;height:720px;overflow:hidden}</style></head><body><div id="bg"></div><div id="cuBg"></div><div id="cuOv"></div>' + a.outerHTML + '<section id="lyrics"><div id="lyrInner"></div></section></body></html>';
+  f.onload = () => {
+    const D = f.contentDocument, inner = D.getElementById('lyrInner'); if (!inner) return;
+    cuPvLines.forEach(t => { const l = D.createElement('div'); l.className = 'ln'; t.split(' ').forEach((w, i, A) => { const s = D.createElement('span'); s.className = 'w'; s.textContent = w; l.append(s); if (i < A.length - 1) l.append(' '); }); inner.append(l); });
+    cuPvIdx = -1; cuPvKey = ''; cuPvApply(); cuPvStep(true);
+  };
+  $('cuPvS').append(f); cuPvFit();
+}
+function cuPvFit() { const f = $('cuPvF'); if (f) f.style.transform = 'scale(' + ($('cuPvS').clientWidth / 1280) + ')'; }
+function cuPvPlace(D, instant) {
+  const inner = D.getElementById('lyrInner'), box = D.getElementById('lyrics'), el = inner.children[cuPvIdx]; if (!el) return;
+  if (instant) inner.style.transition = 'none';
+  inner.style.transform = 'translateY(' + (box.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2)) + 'px)';
+  if (instant) { inner.offsetHeight; inner.style.transition = ''; }
+}
+function cuPvApply() {
+  const F = $('cuPvF'), D = F && F.contentDocument; if (!cuPvOn || !D || !D.body || !D.getElementById('lyrInner')) return;
+  const c = cfg.cu, g = id => D.getElementById(id);
+  D.documentElement.style.cssText = document.documentElement.style.cssText; D.body.style.cssText = document.body.style.cssText;
+  D.body.className = [...document.body.classList].filter(k => !/^(pv|cuPv|lay-.*|lyr|playing|m-.*)$/.test(k)).join(' ') + ' lyr playing m-custom lay-' + cuPvLay;
+  const bgI = $('bg').style.backgroundImage, key = [cuIM.bg ? cuIM.bg.length : 0, c.bgMode, c.bgCol, c.bgCol2, c.bgAng, c.bgFit, bgI.length, bgI.slice(-30)].join('|');
+  if (key !== cuPvKey) {
+    cuPvKey = key; const cb = $('cuBg').style;
+    g('bg').style.backgroundImage = bgI || 'linear-gradient(135deg,#4b2a7a,#12091f)';
+    g('cuBg').style.cssText = 'background-image:' + cb.backgroundImage + ';background-color:' + cb.backgroundColor + ';background-size:' + cb.backgroundSize;
+  }
+  g('cover').style.backgroundImage = $('cover').style.backgroundImage || 'linear-gradient(135deg,#ff7eb6,#5cc8ff)';
+  g('cover').style.translate = $('cover').style.translate; g('lyrics').style.translate = $('lyrics').style.translate;
+  cuPvPlace(D, true);
+}
+function cuPvStep(init) {
+  const F = $('cuPvF'), D = F && F.contentDocument; if (!D || !D.body) return;
+  const inner = D.getElementById('lyrInner'); if (!inner) return; const L = inner.children, c = cfg.cu, now = performance.now(), DUR = 2800; if (!L.length) return;
+  if (init === true || now - cuPvT0 >= DUR) {
+    const prev = L[cuPvIdx]; cuPvIdx = (cuPvIdx + 1) % L.length; cuPvT0 = now; const el = L[cuPvIdx];
+    if (prev) { prev.classList.remove('cur'); if (c.lnBl === 'end') { prev.classList.remove('cuOut'); void prev.offsetWidth; prev.classList.add('cuOut'); setTimeout(() => prev.classList.remove('cuOut'), c.blMs * 1000 + 100); } }
+    el.classList.add('cur');
+    if (c.lnDist) [...L].forEach((e, j) => e.style.setProperty('--d', Math.abs(j - cuPvIdx)));
+    if (c.lnTw) cuType(el);
+    cuPvPlace(D, init === true);
+  }
+  const W = L[cuPvIdx].querySelectorAll('.w'), p = Math.min(1, (now - cuPvT0) / (DUR * .85)) * W.length;
+  W.forEach((w, i) => { const sung = i < Math.floor(p), act = !sung && i === Math.floor(p) && p < W.length; w.classList.toggle('sung', sung); w.classList.toggle('act', act); w.style.setProperty('--f', (sung ? 100 : act ? Math.round((p - i) * 100) : 0) + '%'); });
+  D.getElementById('fill').style.width = (15 + (now / 250) % 70) + '%';
+}
+function cuPvSync() {
+  const on = !$('settings').hidden && tab === 'cu';
+  if (on === cuPvOn) return;
+  cuPvOn = on; document.body.classList.toggle('cuPv', on); clearInterval(cuPvTm);
+  if (on) { if (!$('cuPvF')) cuPvBuild(); else cuPvApply(); cuPvTm = setInterval(cuPvStep, 60); cuPvFit(); }
+}
+$('cuPvL').onchange = e => { cuPvLay = e.target.value; cuPvApply(); };
+new MutationObserver(cuPvSync).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
+$('setTabs').addEventListener('click', () => setTimeout(cuPvSync, 0));
+new ResizeObserver(cuPvFit).observe($('cuPvS')); addEventListener('resize', cuPvFit);
+var paintPv0 = paintPv; paintPv = function () { paintPv0(); cuPvApply(); };
 </script>
 </body>
 </html>
