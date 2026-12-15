@@ -458,7 +458,7 @@
   @keyframes spin { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { body.lyr.lay-vinyl #cover { animation:none !important; } }
 
 /* ===== Własny wygląd ===== */
-#setTabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}#setTabs button{white-space:nowrap;flex:none}
+#setTabs{flex:1;min-width:0;flex-wrap:wrap}#setTabs button{white-space:nowrap;padding:8px 12px}
 #cuBg,#cuOv,#cuCv{position:fixed;inset:0;pointer-events:none;display:none}
 #cuBg{inset:-8%;background:center/cover;will-change:transform}#cuCv{width:100%;height:100%}
 body.m-custom #cuBg,body.m-custom #cuOv{display:block}body.m-custom.c-ptOn #cuCv{display:block}
@@ -537,8 +537,8 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
   body.pv{--pvL:calc(min(460px,42vw) + 24px)}
   body.pv #setBg{background:transparent}
   body.pv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
-  body.pv #app{position:fixed!important;left:var(--pvL)!important;right:auto!important;top:0!important;bottom:0!important;width:260px!important;margin:0!important}
-  body.pv #lyrics{display:block!important;left:calc(var(--pvL) + 280px)!important;right:8px!important;top:0!important;bottom:0!important}
+  body.pv #app{position:fixed!important;left:var(--pvL)!important;right:auto!important;top:0!important;bottom:0!important;width:340px!important;margin:0!important}
+  body.pv #lyrics{display:block!important;left:calc(var(--pvL) + 360px)!important;right:8px!important;top:0!important;bottom:0!important}
   body.pv #lyrInner{display:none}
   body.pv #pvSample{display:flex;flex-direction:column;justify-content:center;gap:.7em;height:100%}
   body.pv #pvCap{display:block;position:fixed;z-index:9;top:10px;left:var(--pvL);padding:6px 14px;border-radius:99px;background:var(--panel);color:var(--ink);font-size:.85rem;pointer-events:none}
@@ -546,6 +546,7 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
   @media(max-width:1000px){body.pv #settings{left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:94vw;height:52vh}body.pv #app{visibility:hidden}body.pv #lyrics{left:8px!important;bottom:54vh!important}body.pv #pvCap{left:12px}}
 
 /* ===== mini ekran podglądu (zakładka Własny) ===== */
+body.pv #lvol,body.cuPv #lvol{display:none!important}
 #cuPv{position:fixed;z-index:9;display:none;flex-direction:column;gap:8px;left:calc(min(460px,42vw) + 36px);right:16px;top:50%;transform:translateY(-50%);max-width:960px;pointer-events:none}
 body.cuPv #cuPv{display:flex}body.cuPv #setBg{background:rgba(0,0,0,.4)}
 body.cuPv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
@@ -3026,7 +3027,7 @@ $('chips').addEventListener('click', () => { cfg.coverAll = false; cfg.fc = {}; 
 pvReady = true; applyCfg();
 
 /* ---------- podgląd z boku ---------- */
-$('lyrics').insertAdjacentHTML('beforeend', '<div id="pvSample"><div class="ln">Pierwsza linijka przykładowego tekstu</div><div class="ln cur"><span class="w act">Tu </span><span class="w act">leci </span><span class="w">refren </span><span class="w">piosenki</span></div><div class="ln">A tak wygląda następna linijka</div></div>');
+$('lyrics').insertAdjacentHTML('beforeend', '<div id="pvSample"><div class="ln">Pierwsza linijka przykładowego tekstu</div><div class="ln cur"><span class="w act">Tu</span> <span class="w act">leci</span> <span class="w">refren</span> <span class="w">piosenki</span></div><div class="ln">A tak wygląda następna linijka</div></div>');
 document.body.insertAdjacentHTML('beforeend', '<div id="pvCap" aria-live="polite"></div>');
 let pvOn = false, pvAdded = [], pvEl = null;
 function pvMark(el) { if (pvEl) pvEl.classList.remove('pvHi'); pvEl = el; if (el) el.classList.add('pvHi'); }
