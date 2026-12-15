@@ -458,7 +458,7 @@
   @keyframes spin { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { body.lyr.lay-vinyl #cover { animation:none !important; } }
 
 /* ===== Własny wygląd ===== */
-#setTabs{flex:1;min-width:0;flex-wrap:wrap}#setTabs button{white-space:nowrap;padding:8px 12px}
+#setTabs{flex:1;min-width:0;flex-wrap:wrap;gap:2px}#setTabs button{white-space:nowrap;padding:8px 9px;font-size:.92rem}
 #cuBg,#cuOv,#cuCv{position:fixed;inset:0;pointer-events:none;display:none}
 #cuBg{inset:-8%;background:center/cover;will-change:transform}#cuCv{width:100%;height:100%}
 body.m-custom #cuBg,body.m-custom #cuOv{display:block}body.m-custom.c-ptOn #cuCv{display:block}
@@ -533,20 +533,9 @@ body.m-custom #ctrl button:not(#play){scale:var(--c-btSc);border-radius:var(--c-
   #coverTop label{display:flex;align-items:center;justify-content:space-between;gap:12px}#coverTop small{display:block;color:var(--dim)}
   .fcb{flex:none;font-size:.72rem;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.1)}.fcb.on{background:var(--accent);color:var(--on-accent)}
   /* podgląd z boku: prawdziwy odtwarzacz obok okna ustawień */
-  #pvSample,#pvCap{display:none}
-  body.pv{--pvL:calc(min(460px,42vw) + 24px)}
-  body.pv #setBg{background:transparent}
-  body.pv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
-  body.pv #app{position:fixed!important;left:var(--pvL)!important;right:auto!important;top:0!important;bottom:0!important;width:340px!important;margin:0!important}
-  body.pv #lyrics{display:block!important;left:calc(var(--pvL) + 360px)!important;right:8px!important;top:0!important;bottom:0!important}
-  body.pv #lyrInner{display:none}
-  body.pv #pvSample{display:flex;flex-direction:column;justify-content:center;gap:.7em;height:100%}
-  body.pv #pvCap{display:block;position:fixed;z-index:9;top:10px;left:var(--pvL);padding:6px 14px;border-radius:99px;background:var(--panel);color:var(--ink);font-size:.85rem;pointer-events:none}
-  .pvHi{outline:2px dashed var(--accent)!important;outline-offset:5px}
-  @media(max-width:1000px){body.pv #settings{left:50%;top:auto;bottom:6px;transform:translateX(-50%);width:94vw;height:52vh}body.pv #app{visibility:hidden}body.pv #lyrics{left:8px!important;bottom:54vh!important}body.pv #pvCap{left:12px}}
 
 /* ===== mini ekran podglądu (zakładka Własny) ===== */
-body.pv #lvol,body.cuPv #lvol{display:none!important}
+body.cuPv #lvol{display:none!important}
 #cuPv{position:fixed;z-index:9;display:none;flex-direction:column;gap:8px;left:calc(min(460px,42vw) + 36px);right:16px;top:50%;transform:translateY(-50%);max-width:960px;pointer-events:none}
 body.cuPv #cuPv{display:flex}body.cuPv #setBg{background:rgba(0,0,0,.4)}
 body.cuPv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
@@ -662,7 +651,7 @@ body.cuPv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v15 mini ekran podglądu</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v16 bez starego podglądu</span></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -3026,29 +3015,8 @@ $('settings').addEventListener('input', e => { if (e.target.type === 'color') se
 $('chips').addEventListener('click', () => { cfg.coverAll = false; cfg.fc = {}; }, true);
 pvReady = true; applyCfg();
 
-/* ---------- podgląd z boku ---------- */
-$('lyrics').insertAdjacentHTML('beforeend', '<div id="pvSample"><div class="ln">Pierwsza linijka przykładowego tekstu</div><div class="ln cur"><span class="w act">Tu</span> <span class="w act">leci</span> <span class="w">refren</span> <span class="w">piosenki</span></div><div class="ln">A tak wygląda następna linijka</div></div>');
-document.body.insertAdjacentHTML('beforeend', '<div id="pvCap" aria-live="polite"></div>');
-let pvOn = false, pvAdded = [], pvEl = null;
-function pvMark(el) { if (pvEl) pvEl.classList.remove('pvHi'); pvEl = el; if (el) el.classList.add('pvHi'); }
-function pvSync() {
-  const on = !$('settings').hidden && /^(look|fx)$/.test(tab), b = document.body.classList;
-  if (on === pvOn) return;
-  pvOn = on;
-  if (on) { pvAdded = ['lyr', 'playing'].filter(c => !b.contains(c)); b.add('pv', ...pvAdded); $('pvCap').textContent = 'Podgląd: kliknij dowolne ustawienie'; }
-  else { b.remove('pv', ...pvAdded); pvMark(null); if (lyr.lines) place(true); }
-}
-function pvPick(ev) {
-  const row = ev.target.closest('.set-row'); if (!row) return;
-  const c = row.querySelector('input,select'), k = c ? c.dataset.k || c.id : '', label = row.querySelector('span').firstChild;
-  $('pvCap').textContent = 'Podgląd: ' + (label ? label.textContent.trim() : '');
-  pvMark(/^(cv|fxGlow|fxPulse|fxTilt)/.test(k) ? $('cover') : /^(ln|kar|kHi|kLo|lS|tKar|fFont|fScale)/.test(k) ? $('lyrics') : /^(bar|fxBar)/.test(k) ? $('fill').parentNode : /^(pl[A-Z]|bt)/.test(k) ? $('play') : null);
-}
-['tab-look', 'tab-fx'].forEach(id => ['pointerdown', 'focusin', 'input'].forEach(n => $(id).addEventListener(n, pvPick)));
 // zmiana w zakładce Własny od razu włącza własny wygląd (i cząsteczki), żeby było je widać
 $('tab-cu').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; cfg.model = 'custom'; if (/^pt/.test(k) && k !== 'ptOn') cfg.cu.ptOn = true; }, true);
-new MutationObserver(pvSync).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
-$('setTabs').addEventListener('click', pvSync);
 
 /* ===== MINI EKRAN PODGLĄDU: demo z lecącym tekstem, karaoke i okładką ===== */
 var cuPvOn = false, cuPvLay = 'split', cuPvIdx = -1, cuPvT0 = 0, cuPvTm = 0, cuPvKey = '';
