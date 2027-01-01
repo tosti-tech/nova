@@ -651,7 +651,8 @@ body.cuPv #settings{left:12px;transform:translateY(-50%);width:min(460px,42vw)}
       <div class="profile"><div class="avatar" id="pAvatar">?</div><div><b id="pName">Konto Spotify</b><small>Zalogowano przez Spotify</small></div></div>
       <div class="set-row"><span>Pokaż kolejkę<small>Lista „Następne w kolejce” pod głośnością</small></span><input id="tQueue" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Skróty klawiszowe<small>Spacja: odtwórz / pauza · Esc: zamknij panele</small></span></div>
-      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>13.12 · v16 bez starego podglądu</span></div>
+      <div class="set-row"><span>Wersja pliku<small>Pozwala sprawdzić, czy przeglądarka wczytała najnowszy index.html</small></span><span>01.01 · v17 łącze z GIF Desktop Studio</span></div>
+      <div class="set-row"><span>GIF Desktop Studio<small id="gdsStat">Widżet na pulpicie pokazuje, co gra, i steruje muzyką</small></span><input id="tGds" class="tg" type="checkbox"></div>
       <div class="set-row"><span>Kopia zapasowa<small>Ustawienia, foldery i statystyki w pliku JSON</small></span><span><button id="bkOut" class="danger" style="background:var(--accent);color:var(--on-accent)">Eksport</button> <button id="bkIn" class="danger">Import</button><input id="bkFile" type="file" accept=".json" hidden></span></div>
       <div class="set-row"><span>Konto<small>Wyloguj, żeby wejść na inne konto Spotify</small></span><button id="logout" class="danger">Wyloguj</button></div>
     </div>
@@ -821,12 +822,14 @@ function start() {
   const s = document.createElement('script');
   s.src = 'https://sdk.scdn.co/spotify-player.js';
   document.head.append(s);
+  gdsConnect();
 }
 
 const names = t => (t.artists || []).map(a => a.name).join(', ');
 
 function render(s) {
-  if (!s || !s.track_window.current_track) return;
+  gdsGone = !s || !s.track_window.current_track;
+  if (gdsGone) { gdsSend(); return; }
   statTick(); // dolicz czas słuchania, zanim zmieni się stan
   const t = s.track_window.current_track;
   const imgs = t.album.images;
@@ -848,6 +851,7 @@ function render(s) {
   sdkMode = { sh: !!s.shuffle, rp: s.repeat_mode };
   if (t.uri !== lastKey) { lastKey = t.uri; markNow(); loadQueue(s.track_window.next_tracks, true); syncModes(); }
   tick();
+  gdsSend();
 }
 
 let dragging = false, lastPct = 0;
@@ -2714,6 +2718,49 @@ addEventListener('resize', () => { if (cfg.model === 'grave') grSize(); });
 extraReady = true; extraCfg();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- łącze z GIF Desktop Studio (program na tym samym komputerze) ---------- */
+const GDS_URL = 'ws://127.0.0.1:47821';
+let gdsWs = null, gdsTimer = 0, gdsGone = false;
+const gdsOn = () => localStorage.getItem('gds') === '1';
+const gdsStatus = t => { $('gdsStat').textContent = t; };
+function gdsSend() {
+  if (!gdsWs || gdsWs.readyState !== 1) return;
+  const t = gdsGone ? null : nowT, imgs = t && t.album.images;
+  gdsWs.send(JSON.stringify({
+    title: t ? t.name : '', artist: t ? names(t) : '', art: imgs && imgs.length ? imgs[0].url : '',
+    play: !!t && !st.paused, pos: t ? Math.min(st.dur, st.pos + (st.paused ? 0 : Date.now() - st.at)) : 0,
+    dur: t ? st.dur : 0, url: BASE
+  }));
+}
+function gdsCommand(m) {
+  if (m.cmd === 'search') { $('panel').classList.add('open'); $('q').value = m.q; search(m.q); return; }
+  if (!player) return;
+  const btn = { toggle: 'play', next: 'next', prev: 'prev' }[m.cmd];
+  if (btn) $(btn).click();
+}
+function gdsConnect() {
+  clearTimeout(gdsTimer);
+  if (!gdsOn() || (gdsWs && gdsWs.readyState <= 1)) return;
+  const ws = gdsWs = new WebSocket(GDS_URL);
+  ws.onopen = () => { gdsStatus('Połączono z programem'); gdsSend(); };
+  ws.onmessage = e => gdsCommand(JSON.parse(e.data));
+  ws.onclose = () => {
+    if (gdsWs !== ws) return;
+    gdsWs = null;
+    if (gdsOn()) { gdsStatus('Czekam na program… (włącz go i kliknij „Tak”, gdy zapyta)'); gdsTimer = setTimeout(gdsConnect, 3000); }
+  };
+}
+$('tGds').checked = gdsOn();
+$('tGds').onchange = e => {
+  localStorage.setItem('gds', e.target.checked ? '1' : '0');
+  if (e.target.checked) { gdsStatus('Łączę…'); gdsConnect(); return; }
+  clearTimeout(gdsTimer);
+  const ws = gdsWs; gdsWs = null;
+  if (ws) ws.close();
+  gdsStatus('Wyłączone');
+};
+setInterval(() => gdsSend(), 5000);
 
 /* ---------- start ---------- */
 (async () => {
